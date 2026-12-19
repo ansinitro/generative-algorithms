@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GA Study Hub — Generative Algorithms Formula &amp; Exam Sprint</title>
+  <meta name="description" content="Formula flashcards, term-by-term variable breakdowns, and oral defense intuition for Generative Algorithms (Prof. Zhan Amangeldiyev, AITU)." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <link rel="stylesheet" href="study.css?v=1.0.0" />
+</head>
+<body>
+  <header class="study-nav">
+    <div class="study-nav-left">
+      <a href="study.html" class="study-brand">
+        <span>🧬 GA Study Hub</span>
+        <span class="brand-badge">Generative Algorithms</span>
+      </a>
+    </div>
+
+    <div class="study-nav-center">
+      <div class="mode-toggle-group">
+        <button class="mode-btn active" id="btn-mode-study">
+          <span>📖</span> <span>Study Mode</span>
+        </button>
+        <button class="mode-btn" id="btn-mode-exam">
+          <span>✍️</span> <span>Formula Recall</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="study-nav-right">
+      <a href="cheatsheet.html" target="_blank" class="btn-subtle" style="display: inline-flex; align-items: center; gap: 0.35rem; color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); text-decoration: none; padding: 0.4rem 0.75rem; font-weight: 600; font-size: 0.8125rem;">
+        <span>⚡</span> <span>Cheatsheet</span>
+      </a>
+      <button class="btn-icon" id="btn-theme-toggle" title="Switch Theme">☀️</button>
+      <a href="index.html" class="btn-portfolio" title="Return to GA Portfolio">
+        <span>←</span> <span>Portfolio</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="study-app">
+    <aside class="study-sidebar" id="study-sidebar">
+      <div class="sidebar-header">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="study-search-input" placeholder="Search formulas, variables..." autocomplete="off" />
+          <span class="kbd-shortcut">⌘K</span>
+        </div>
+      </div>
+
+      <div class="subject-pills">
+        <button class="subject-pill active" data-category="all">All (10)</button>
+        <button class="subject-pill" data-category="ngrams">N-Grams &amp; Decoding</button>
+        <button class="subject-pill" data-category="neural">Neural LMs &amp; GRU</button>
+        <button class="subject-pill" data-category="eval">Evaluation &amp; Metrics</button>
+        <button class="subject-pill" data-category="deepgen">VAEs, GANs &amp; Diffusion</button>
+      </div>
+
+      <div class="sidebar-progress">
+        <div class="progress-info">
+          <span class="progress-label">Mastery Progress</span>
+          <span class="progress-stats" id="progress-stats">0 / 10 (0%)</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-topics" id="sidebar-topics-list"></div>
+    </aside>
+
+    <main class="study-content" id="study-main-scroll">
+      <div class="content-container" id="study-reader-content"></div>
+    </main>
+  </div>
+
+  <script src="study.js?v=1.0.0"></script>
+</body>
+</html>

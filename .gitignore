@@ -13,5 +13,3 @@ venv/
 **/results/development_runs/
 **/results/final_runs/
 
-# Local / unrelated scratch
-website/

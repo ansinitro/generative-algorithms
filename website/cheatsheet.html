@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GA.LAB — Generative Algorithms Formula Cheatsheet</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; background: #070913; color: #f8fafc; margin: 0; padding: 2rem; line-height: 1.55; }
+    .container { max-width: 1050px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+    .btn { background: rgba(79, 141, 255, 0.2); color: #93c5fd; border: 1px solid rgba(79, 141, 255, 0.4); padding: 0.45rem 0.9rem; border-radius: 8px; text-decoration: none; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem; }
+    .card { background: rgba(16, 23, 48, 0.78); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1rem 1.2rem; }
+    .card h3 { margin: 0 0 0.5rem 0; font-size: 1rem; color: #00f2fe; }
+    .card p { margin: 0.4rem 0 0; font-size: 0.86rem; color: #cbd5e1; }
+    @media print { body { background: #fff; color: #000; padding: 0.5rem; } .card { border: 1px solid #ccc; background: #fff; } .card h3 { color: #0f172a; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div>
+        <h1 style="margin: 0; font-size: 1.5rem;">Generative Algorithms — Master Cheatsheet</h1>
+        <div style="font-size: 0.85rem; color: #94a3b8;">Prof. Zhan Amangeldiyev • Angsar Shaumen (AAI-2501M, AITU)</div>
+      </div>
+      <div class="no-print" style="display: flex; gap: 0.5rem;">
+        <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
+        <a class="btn" href="index.html">← Portfolio</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>1. N-Gram Conditional MLE</h3>
+        $$P(x_t \mid x_{t-n+1:t-1}) = \frac{\text{count}(x_{t-n+1:t})}{\text{count}(x_{t-n+1:t-1})}$$
+        <p>Lab 1: $n=5$ gives <code>valid=0.973</code>; $n=6$ crosses <code>copy_rate=0.117</code>; $n=8$ drops <code>novelty3=0.457</code>.</p>
+      </div>
+      <div class="card">
+        <h3>2. Temperature Softmax</h3>
+        $$P_T(x_i) = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
+        <p>Lab 1 81-config winner: <code>ORDER=5, TEMP=3.0</code> → <code>SCORE=0.920</code>, <code>distinct2=0.998</code>, <code>novelty3=0.962</code>.</p>
+      </div>
+      <div class="card">
+        <h3>3. Autoregressive NLL &amp; Perplexity</h3>
+        $$\mathcal{L}_{\text{NLL}} = -\frac{1}{N}\sum_{t=1}^N \log P_\theta(x_t \mid x_{<t}), \quad \text{PPL} = e^{\mathcal{L}_{\text{NLL}}}$$
+        <p>Practical 1 GRU (2-layer, 512 hidden): val NLL <strong>2.9052</strong>, test NLL <strong>2.9125</strong>.</p>
+      </div>
+      <div class="card">
+        <h3>4. Diversity &amp; Anti-Copy Metrics</h3>
+        $$\text{Distinct-2} = \frac{|\text{Unique Bigrams}|}{|\text{Total Bigrams}|}$$
+        <p><code>tinystories/improved</code> 3-candidate reranking: Distinct-2 <strong>0.787</strong>, Rep. Bigrams <strong>0.0051</strong> (6.3× lower).</p>
+      </div>
+      <div class="card">
+        <h3>5. VAE ELBO Objective</h3>
+        $$\mathcal{L} = \mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)] - D_{\text{KL}}(q_\phi(z|x) \| p(z))$$
+        <p>Balances reconstruction fidelity against Gaussian prior regularization via $z = \mu + \sigma \odot \epsilon$.</p>
+      </div>
+      <div class="card">
+        <h3>6. DDPM Diffusion Loss</h3>
+        $$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t, x_0, \epsilon}\big[\|\epsilon - \epsilon_\theta(\sqrt{\bar{\alpha}_t}x_0 + \sqrt{1-\bar{\alpha}_t}\epsilon, t)\|^2\big]$$
+        <p>Learns to reverse gradual Gaussian corruption across $T$ denoising steps.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

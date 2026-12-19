@@ -1,0 +1,44 @@
+# ===========================================
+# GA.LAB Portfolio — Production Stack
+# Generative Algorithms · Prof. Zhan Amangeldiyev
+# Angsar Shaumen · AAI-2501M · AITU
+# ===========================================
+
+name: ga-portfolio
+
+x-logging: &logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  ga-portfolio:
+    build: .
+    container_name: ga-portfolio
+    restart: unless-stopped
+    networks:
+      - platform-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ga.rule=Host(`ga.piupiu.kz`)"
+      - "traefik.http.routers.ga.service=ga"
+      - "traefik.http.services.ga.loadbalancer.server.port=80"
+      - "traefik.docker.network=platform-net"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+        reservations:
+          memory: 32M
+    logging: *logging
+
+networks:
+  platform-net:
+    external: true

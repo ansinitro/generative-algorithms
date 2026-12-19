@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>GA.LAB — Generative Algorithms Portfolio & Defense (Angsar Shaumen)</title>
+  <meta name="description" content="Generative Algorithms Portfolio & Oral Defense Station for Angsar Shaumen (AAI-2501M, AITU). Professor: Zhan Amangeldiyev. N-Gram Generators, GRU, TinyStories, SmolLM2-360M, Qwen3-0.6B & Continuity Evaluation." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp LaTeX math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Chart.js for interactive visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Prism.js Syntax Highlighting for Python Code -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="style.css?v=1.0.0" />
+</head>
+<body>
+  <!-- Dynamic Neural Canvas Background -->
+  <canvas id="neuralCanvas"></canvas>
+
+  <!-- Navigation Bar -->
+  <header id="appHeader">
+    <div class="header-container">
+      <div class="logo-group">
+        <a href="#/overview" class="logo-link">
+          <div class="logo-icon-box">🧬</div>
+          <div class="logo-title-group">
+            <span class="logo-brand">GA<span class="logo-dot">.</span>LAB</span>
+            <span class="logo-sub">Generative Algorithms</span>
+          </div>
+        </a>
+        <div class="student-pill">
+          <span class="pill-dot"></span>
+          <span class="pill-name">Angsar Shaumen</span>
+          <span class="pill-sep">•</span>
+          <span class="pill-group">AAI-2501M</span>
+        </div>
+      </div>
+
+      <!-- Desktop Nav Links -->
+      <nav id="mainNav">
+        <a href="#/overview" class="nav-item active" data-route="overview">Dashboard</a>
+        <a href="#/practical1" class="nav-item" data-route="practical1" style="color: #fbbf24; font-weight: 700; border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 9999px; padding: 0.35rem 0.85rem; background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(217, 119, 6, 0.12)); margin-right: 0.25rem; box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);">📖 Practical 1: Story Systems</a>
+        <div class="nav-dropdown">
+          <button class="nav-item nav-drop-trigger" id="hwDropdownBtn">
+            <span>Labs &amp; Practicals</span>
+            <svg class="drop-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="drop-menu" id="hwDropMenu">
+            <a href="#/lab1" class="drop-link" data-route="lab1">
+              <span class="drop-badge w1">L1</span>
+              <div>
+                <div class="drop-title">Lab 1: Meet the Generator</div>
+                <div class="drop-desc">Grammars, N-Grams, Temperature, 81-Config Grid Search</div>
+              </div>
+            </a>
+            <a href="#/practical1" class="drop-link" data-route="practical1" style="background: rgba(245, 158, 11, 0.08);">
+              <span class="drop-badge w8" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 800;">P1</span>
+              <div>
+                <div class="drop-title" style="color: #fbbf24; font-weight: 700;">Practical 1: Story Continuation</div>
+                <div class="drop-desc">GRU, TinyStories, SmolLM2-360M, Qwen3-0.6B &amp; Evaluator</div>
+              </div>
+            </a>
+            <div class="drop-divider"></div>
+            <a href="#/roadmap" class="drop-link" data-route="roadmap">
+              <span class="drop-badge future">Syllabus</span>
+              <div>
+                <div class="drop-title">Course Roadmap &amp; Syllabus</div>
+                <div class="drop-desc">Autoregressive LMs, VAEs, GANs, Diffusion &amp; Flow Matching</div>
+              </div>
+            </a>
+          </div>
+        </div>
+        <a href="#/playground" class="nav-item" data-route="playground">Playground</a>
+        <a href="#/defense" class="nav-item nav-item-highlight" data-route="defense">🎯 Defense Station</a>
+        <a href="study.html" class="nav-item" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(139, 92, 246, 0.25)); color: #60a5fa; font-weight: 700; border: 1px solid rgba(59, 130, 246, 0.5); border-radius: 9999px; padding: 0.35rem 0.85rem;" title="Generative Algorithms Formulas, Variables &amp; Open Questions">⚡ Study Hub</a>
+      </nav>
+
+      <!-- Action Utilities -->
+      <div class="header-actions">
+        <a href="cheatsheet.html" target="_blank" class="btn btn-sm btn-glass" title="Open Formula Cheatsheet">
+          <span>⚡ Cheatsheet</span>
+        </a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Slide-Out Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <div class="drawer-header">
+      <span class="logo-brand">GA<span class="logo-dot">.</span>LAB</span>
+      <button id="drawerCloseBtn" class="drawer-close">&times;</button>
+    </div>
+    <div class="drawer-links">
+      <a href="#/overview" class="drawer-link" data-route="overview">📊 Dashboard</a>
+      <a href="#/lab1" class="drawer-link" data-route="lab1">🔤 Lab 1: Meet the Generator</a>
+      <a href="#/practical1" class="drawer-link" data-route="practical1" style="color: #fbbf24; font-weight: 700;">📖 Practical 1: Story Systems</a>
+      <a href="#/playground" class="drawer-link" data-route="playground">🧪 Interactive Playground</a>
+      <a href="#/defense" class="drawer-link" data-route="defense">🎯 Defense Station</a>
+      <a href="#/roadmap" class="drawer-link" data-route="roadmap">🗺️ Course Roadmap</a>
+      <a href="study.html" class="drawer-link" style="color: #60a5fa; font-weight: 700;">⚡ Study Hub</a>
+      <a href="cheatsheet.html" target="_blank" class="drawer-link" style="color: #fbbf24;">📄 Formula Cheatsheet</a>
+    </div>
+  </div>
+
+  <!-- Main SPA View Container -->
+  <main id="appMain">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: DASHBOARD OVERVIEW                                            -->
+    <!-- ===================================================================== -->
+    <div class="view-panel active" id="view-overview">
+      <section class="hero-section">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          <span>Astana IT University • Prof. Zhan Amangeldiyev • Group AAI-2501M</span>
+        </div>
+        <h1 class="hero-title">
+          Generative Algorithms <br />
+          <span class="gradient-text">Research &amp; Defense Hub</span>
+        </h1>
+        <p class="hero-subtitle">
+          Interactive portfolio, empirical benchmarks, live autoregressive text playground, and oral defense preparation for <strong>Generative Algorithms</strong> — spanning statistical n-gram generators, custom-trained GRUs, and offline CPU language models.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="#/practical1" class="btn btn-primary btn-lg">
+            <span>Explore Practical 1 (420 Requests)</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="#/playground" class="btn btn-glass btn-lg">
+            <span>🧪 Launch Live Generator</span>
+          </a>
+          <a href="study.html" class="btn btn-glass btn-lg" style="border-color: rgba(96, 165, 250, 0.45); color: #93c5fd;">
+            <span>⚡ Open Study Hub</span>
+          </a>
+        </div>
+
+        <!-- Hero KPI Grid -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon cyan">🔤</div>
+            <div class="kpi-content">
+              <div class="kpi-value">81</div>
+              <div class="kpi-label">Lab 1 Grid Configs</div>
+              <div class="kpi-sub">Best: n=5, T=3.0 (SCORE 0.920)</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon gold">📖</div>
+            <div class="kpi-content">
+              <div class="kpi-value">420</div>
+              <div class="kpi-label">Practical 1 Requests</div>
+              <div class="kpi-sub">5 Systems × 28 Prompts × 3 Seeds</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon green">⚡</div>
+            <div class="kpi-content">
+              <div class="kpi-value">6.3×</div>
+              <div class="kpi-label">Repetition Reduction</div>
+              <div class="kpi-sub">TinyStories Reranking (0.0319 → 0.0051)</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon violet">🎯</div>
+            <div class="kpi-content">
+              <div class="kpi-value">100%</div>
+              <div class="kpi-label">Deterministic Replay</div>
+              <div class="kpi-sub">Zero timeouts across 420 CPU runs</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Module Cards Grid -->
+      <section class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">Completed Course Modules</h2>
+          <p class="section-desc">Deep-dive into code, hyperparameters, evaluation rubrics, and verified experimental results.</p>
+        </div>
+
+        <div class="modules-grid">
+          <!-- Lab 1 Card -->
+          <div class="module-card" onclick="window.location.hash='#/lab1'">
+            <div class="module-card-top">
+              <span class="mod-badge w1">LAB 01</span>
+              <span class="mod-status done">✓ Completed</span>
+            </div>
+            <h3 class="mod-title">Meet the Generator</h3>
+            <p class="mod-desc">
+              From deterministic rule-based grammars (1,296 → 2,592 sentences) to character &amp; word-level N-gram models on Tiny Shakespeare (1,115,394 chars). Explores temperature softmax, copy-rate memorization, and an 81-config grid search.
+            </p>
+            <div class="mod-metrics">
+              <div class="mm-item"><span>Best Score</span><strong>0.920</strong></div>
+              <div class="mm-item"><span>Distinct-2</span><strong>0.998</strong></div>
+              <div class="mm-item"><span>Novelty-3</span><strong>0.962</strong></div>
+            </div>
+            <div class="mod-footer">
+              <span class="mod-link">Inspect Lab 1 &amp; Grid Search →</span>
+            </div>
+          </div>
+
+          <!-- Practical 1 Card -->
+          <div class="module-card featured" onclick="window.location.hash='#/practical1'">
+            <div class="module-card-top">
+              <span class="mod-badge w8">PRACTICAL 01</span>
+              <span class="mod-status done">✓ 420/420 Verified</span>
+            </div>
+            <h3 class="mod-title">Story Continuation &amp; Continuity Evaluation</h3>
+            <p class="mod-desc">
+              Head-to-head CPU benchmark of 5 systems: custom 2-layer GRU (val NLL 2.9052), TinyStories-33M, 3-candidate reranked TinyStories/improved, SmolLM2-360M, and Qwen3-0.6B, paired with rule-based &amp; human evaluation.
+            </p>
+            <div class="mod-metrics">
+              <div class="mm-item"><span>Top Continuity</span><strong>SmolLM2-360M</strong></div>
+              <div class="mm-item"><span>Top Diversity</span><strong>0.787</strong></div>
+              <div class="mm-item"><span>Fastest</span><strong>GRU (0.33s)</strong></div>
+            </div>
+            <div class="mod-footer">
+              <span class="mod-link">Explore 420-Request Benchmark →</span>
+            </div>
+          </div>
+
+          <!-- Interactive Playground Card -->
+          <div class="module-card" onclick="window.location.hash='#/playground'">
+            <div class="module-card-top">
+              <span class="mod-badge w2">INTERACTIVE</span>
+              <span class="mod-status live">● Live in Browser</span>
+            </div>
+            <h3 class="mod-title">N-Gram &amp; Softmax Playground</h3>
+            <p class="mod-desc">
+              Test character-level N-gram generation (Order 1–5) and Temperature Softmax scaling ($T \in [0.1, 2.5]$) live in your browser with real-time Distinct-2 and repetition telemetry.
+            </p>
+            <div class="mod-metrics">
+              <div class="mm-item"><span>Orders</span><strong>n = 1..5</strong></div>
+              <div class="mm-item"><span>Temp</span><strong>0.1 – 2.5</strong></div>
+              <div class="mm-item"><span>Telemetry</span><strong>Live</strong></div>
+            </div>
+            <div class="mod-footer">
+              <span class="mod-link">Launch Playground →</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: LAB 1 — MEET THE GENERATOR                                    -->
+    <!-- ===================================================================== -->
+    <div class="view-panel" id="view-lab1">
+      <div class="view-header">
+        <div>
+          <span class="view-tag w1">LAB 01 • STATISTICAL GENERATORS</span>
+          <h1 class="view-title">Meet the Generator: Grammars to N-Grams</h1>
+          <p class="view-subtitle">Corpus: Teacher-supplied Tiny Shakespeare (`input.txt`, 1,115,394 bytes, 40,000 lines, UTF-8).</p>
+        </div>
+      </div>
+
+      <div class="subtab-bar">
+        <button class="subtab-btn active" data-target="lab1-overview">1. Overview &amp; Grammars</button>
+        <button class="subtab-btn" data-target="lab1-conditioning">2. Conditioning &amp; Temperature</button>
+        <button class="subtab-btn" data-target="lab1-gridsearch">3. 81-Config Grid Search</button>
+        <button class="subtab-btn" data-target="lab1-words">4. Word N-Grams &amp; Filtering</button>
+      </div>
+
+      <!-- Lab 1 Tab 1: Overview & Grammars -->
+      <div class="subtab-content active" id="lab1-overview">
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3>Part 1: Generation by Rules (Combinatorial Bounds)</h3>
+            <p class="card-p">
+              Rule-based context-free templates sample slots independently from fixed vocabularies. Expanding each of the 4 lists to 6 options yields $6^4 = \mathbf{1{,}296}$ unique sentences; adding a second independent template doubles the expressive ceiling to $2 \times 6^4 = \mathbf{2{,}592}$ sentences.
+            </p>
+            <div class="callout info">
+              <strong>Key Limitation (TODO 1.3):</strong> A rule-based grammar can never generalize beyond author-defined templates and slot vocabularies—its support is strictly finite and zero-probability outside hand-written rules.
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h3>Part 2: Generation from a Distribution</h3>
+            <p class="card-p">
+              Sampling characters from the empirical unigram distribution $P(c) = \frac{\text{count}(c)}{N}$ preserves corpus letter frequencies (e.g., space probability $P(\text{' '}) = \mathbf{0.152316} \approx 0.15$), unlike uniform sampling ($1/|V|$) which produces unreadable symbol soup.
+            </p>
+            <div class="math-block">
+              $$P_{\text{unigram}}(c) = \frac{\text{count}(c)}{\sum_{c' \in V} \text{count}(c')}, \quad P(\text{' '}) = 0.152316$$
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card" style="margin-top: 1.5rem;">
+          <h3>Corpus &amp; Evaluation Metrics</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Definition</th>
+                  <th>What It Measures</th>
+                  <th>Behavior as $n \uparrow$</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>valid</code></td>
+                  <td>Fraction of generated whitespace-delimited words present in corpus vocabulary</td>
+                  <td>Lexical &amp; spelling validity</td>
+                  <td style="color: var(--green);">Increases ($0.03 \to 0.99+$)</td>
+                </tr>
+                <tr>
+                  <td><code>distinct2</code></td>
+                  <td>Unique bigrams / total bigrams in generated text</td>
+                  <td>Local lexical diversity (anti-repetition)</td>
+                  <td>Peaks at moderate $n, T$</td>
+                </tr>
+                <tr>
+                  <td><code>novelty3</code></td>
+                  <td>Fraction of generated 3-word sequences NOT copied verbatim from corpus</td>
+                  <td>Creative generalization vs. memorization</td>
+                  <td style="color: var(--red);">Decreases ($n=8 \to 0.457 &lt; 0.50$)</td>
+                </tr>
+                <tr>
+                  <td><code>copy_rate</code></td>
+                  <td>Exact substring overlap rate with training text</td>
+                  <td>Verbatim memorization risk</td>
+                  <td style="color: var(--gold);">Crosses $0.10$ at $n=6$ ($0.117$)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 1 Tab 2: Conditioning & Temperature -->
+      <div class="subtab-content" id="lab1-conditioning">
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3>Part 3 &amp; 5: The Quality vs. Memorization Trade-Off</h3>
+            <p class="card-p">
+              As N-gram context order $n$ increases, conditional distributions $P(x_t \mid x_{t-n:t-1})$ become sharper. Spelling validity (<code>valid</code>) crosses $\ge 0.95$ at <strong>$n = 5$ (`0.973`)</strong>, while verbatim copying accelerates: <code>copy_rate</code> exceeds $0.10$ at <strong>$n = 6$ (`0.117`)</strong>, and <code>novelty3</code> drops below $0.50$ at <strong>$n = 8$ (`0.457`)</strong>.
+            </p>
+            <div class="chart-container" style="height: 290px;">
+              <canvas id="lab1OrderChart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h3>Part 4: Temperature Scaling Mechanics</h3>
+            <p class="card-p">
+              Temperature $T$ rescales log-probabilities before softmax:
+            </p>
+            <div class="math-block">
+              $$P_T(x_i) = \frac{\exp(\log P(x_i) / T)}{\sum_j \exp(\log P(x_j) / T)}$$
+            </div>
+            <ul class="clean-list">
+              <li><strong>$T \to 0$ (Greedy):</strong> Always picks $\arg\max P(x \mid \text{ctx})$, trapping the generator in deterministic loops.</li>
+              <li><strong>$T = 0.2$ (Low):</strong> High-probability phrases dominate; heavy repetition.</li>
+              <li><strong>$T = 1.0$ (Neutral):</strong> Unmodified empirical conditional distribution.</li>
+              <li><strong>$T = 2.0\text{–}3.0$ (High):</strong> Flattens distribution, boosting tail exploration and novelty—though at low $n$ it causes typos.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 1 Tab 3: 81-Config Grid Search -->
+      <div class="subtab-content" id="lab1-gridsearch">
+        <div class="glass-card">
+          <h3>Part 6: Systematic 81-Configuration Grid Search</h3>
+          <p class="card-p">
+            Evaluated all $9 \times 9 = 81$ combinations of <code>ORDER</code> $\in \{0..8\}$ and <code>TEMP</code> $\in [0.2, 0.5, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0]$ with <code>seed = 42</code> and <code>length = 3000</code> characters.
+          </p>
+          <div class="kpi-grid" style="margin: 1.25rem 0;">
+            <div class="kpi-card">
+              <div class="kpi-content">
+                <div class="kpi-value" style="color: var(--cyan);">n = 5, T = 3.0</div>
+                <div class="kpi-label">Winning Configuration</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-content">
+                <div class="kpi-value" style="color: var(--green);">0.920</div>
+                <div class="kpi-label">Composite SCORE</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-content">
+                <div class="kpi-value">0.958</div>
+                <div class="kpi-label">valid (Spelling)</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-content">
+                <div class="kpi-value">0.998 / 0.962</div>
+                <div class="kpi-label">distinct2 / novelty3</div>
+              </div>
+            </div>
+          </div>
+          <div class="callout success">
+            <strong>Why <code>ORDER = 5, TEMP = 3.0</code> Wins:</strong> Order 5 is strong enough to lock in valid English morphology (<code>valid = 0.958</code>), while high temperature ($T = 3.0$) prevents verbatim Shakespeare memorization (<code>novelty3 = 0.962</code>) and maximizes bigram variety (<code>distinct2 = 0.998</code>).
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 1 Tab 4: Word N-Grams & Extra -->
+      <div class="subtab-content" id="lab1-words">
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3>Part 7 &amp; 8: Spot the Real One &amp; Word N-Grams</h3>
+            <p class="card-p">
+              <strong>Part 7 (<code>MY_SEED = 2026</code>):</strong> Out of 5 samples generated alongside <code>ORDER=5, TEMP=3.0</code>, Sample <strong>A</strong> was correctly identified as real Shakespeare via blank-verse meter, syntax, and multi-line coherence (<code>✅ correct!</code>).
+            </p>
+            <p class="card-p">
+              <strong>Part 8 (Word-level $n=1,2,3$):</strong> Word unigrams ($n=1$) achieve <code>SCORE = 0.870</code> because every sampled token is a valid dictionary word and random combinations have high novelty—proving that surface metrics alone miss semantic incoherence!
+            </p>
+          </div>
+          <div class="glass-card">
+            <h3>Part 9: Conditioning, Filtering &amp; Word Length</h3>
+            <ul class="clean-list">
+              <li><strong>Prompt Conditioning (TODO 9.1):</strong> Seeding the N-gram sliding window with a prompt steers style and character voice immediately.</li>
+              <li><strong>Candidate Filtering (TODO 9.2):</strong> Generating multiple candidates and rejecting invalid/repetitive ones yielded <strong>24% vs. 3%</strong> acceptance rate—directly foreshadowing Practical 1's reranking strategy!</li>
+              <li><strong>Average Word Length (TODO 9.3):</strong> Real Tiny Shakespeare baseline measured at <strong>4.422</strong> characters/word.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: PRACTICAL 1 — STORY CONTINUATION & EVALUATION                 -->
+    <!-- ===================================================================== -->
+    <div class="view-panel" id="view-practical1">
+      <div class="view-header">
+        <div>
+          <span class="view-tag w8">PRACTICAL 01 • NEURAL &amp; LLM STORY SYSTEMS</span>
+          <h1 class="view-title">Choosing &amp; Evaluating a Story Continuation System</h1>
+          <p class="view-subtitle">5 Systems • 420 Final CPU Requests (28 Openings × 3 Seeds) • Deterministic Rule Evaluator + Human Audit</p>
+        </div>
+      </div>
+
+      <div class="subtab-bar">
+        <button class="subtab-btn active" data-target="p1-benchmark">1. 420-Request Benchmark</button>
+        <button class="subtab-btn" data-target="p1-systems">2. System Architectures</button>
+        <button class="subtab-btn" data-target="p1-evaluator">3. Evaluator &amp; Validation</button>
+        <button class="subtab-btn" data-target="p1-explorer">4. Qualitative Story Explorer</button>
+        <button class="subtab-btn" data-target="p1-recommendations">5. Recommendations</button>
+      </div>
+
+      <!-- P1 Tab 1: Benchmark -->
+      <div class="subtab-content active" id="p1-benchmark">
+        <div class="glass-card">
+          <h3>Quantitative Comparison (420 Final Requests, 4-Thread Offline CPU)</h3>
+          <p class="card-p">
+            Contract: $\le 8\text{ GiB}$ RSS, $\le 60\text{ s}$ load, $\le 30\text{ s}$/request, $\le 80$ words, $\le 256$ native tokens. All 5 systems achieved <strong>84/84</strong> completions (zero timeouts, zero overflows, <strong>100% same-worker deterministic repeatability</strong>).
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>System / Variant</th>
+                  <th>Mean Words</th>
+                  <th>Median / P90 Latency</th>
+                  <th>Load (s)</th>
+                  <th>Peak RSS (MiB)</th>
+                  <th>Distinct-2</th>
+                  <th>Rep. Bigrams</th>
+                  <th>Trigram Copy</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>gru</code> (baseline)</td>
+                  <td>67.6</td>
+                  <td>0.33s / 0.41s</td>
+                  <td>0.06s</td>
+                  <td>454.6</td>
+                  <td>0.544</td>
+                  <td>0.0172</td>
+                  <td>0.00057</td>
+                </tr>
+                <tr>
+                  <td><code>tinystories</code> (baseline)</td>
+                  <td>57.1</td>
+                  <td>4.23s / 4.93s</td>
+                  <td>0.98s</td>
+                  <td>892.1</td>
+                  <td>0.697</td>
+                  <td>0.0319</td>
+                  <td>0.00364</td>
+                </tr>
+                <tr style="background: rgba(16, 185, 129, 0.08);">
+                  <td><strong style="color: #34d399;"><code>tinystories/improved</code></strong></td>
+                  <td>47.7</td>
+                  <td>7.19s / 10.31s</td>
+                  <td>0.75s</td>
+                  <td>891.6</td>
+                  <td><strong style="color: #34d399;">0.787</strong></td>
+                  <td><strong style="color: #34d399;">0.0051</strong></td>
+                  <td><strong style="color: #34d399;">0.00045</strong></td>
+                </tr>
+                <tr style="background: rgba(245, 158, 11, 0.08);">
+                  <td><strong style="color: #fbbf24;"><code>chosen</code> (SmolLM2-360M)</strong></td>
+                  <td>71.0</td>
+                  <td>21.38s / 23.21s</td>
+                  <td>1.42s</td>
+                  <td>2585.9</td>
+                  <td>0.705</td>
+                  <td>0.0257</td>
+                  <td>0.00175</td>
+                </tr>
+                <tr>
+                  <td><code>qwen</code> (Qwen3-0.6B)</td>
+                  <td>29.9</td>
+                  <td>12.90s / 15.39s</td>
+                  <td>2.25s</td>
+                  <td>4855.3</td>
+                  <td>0.681</td>
+                  <td>0.0368</td>
+                  <td>0.00378</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 1.5rem;">
+          <div class="glass-card">
+            <h3>Lexical Diversity vs. Repetition</h3>
+            <div class="chart-container" style="height: 280px;">
+              <canvas id="p1QualityChart"></canvas>
+            </div>
+          </div>
+          <div class="glass-card">
+            <h3>CPU Latency (P90) vs. Peak Memory (MiB)</h3>
+            <div class="chart-container" style="height: 280px;">
+              <canvas id="p1PerfChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- P1 Tab 2: Systems -->
+      <div class="subtab-content" id="p1-systems">
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3>1. Custom 2-Layer GRU (<code>gru</code>)</h3>
+            <p class="card-p">
+              Unidirectional 2-layer GRU (<code>embed_dim=256</code>, <code>hidden_size=512</code>, <code>vocab_size=4096</code>, <code>dropout=0.15</code>, <code>22.54 MiB</code>) trained 12 epochs on 4,000 TinyStories (AdamW <code>lr=2e-3</code>, cosine decay). Reached <strong>val NLL 2.9052</strong> and <strong>test NLL 2.9125</strong>. Ultra-fast (0.33s), but prone to surreal trope drift.
+            </p>
+          </div>
+          <div class="glass-card">
+            <h3>2. TinyStories-33M &amp; <code>tinystories/improved</code></h3>
+            <p class="card-p">
+              <code>roneneldan/TinyStories-33M</code> (68.5M params). Our <strong>substantive modification</strong> samples 3 candidates ($84$ tokens each, $\le 252$ total within the 256-token budget) and reranks by opening named-entity retention, bigram diversity, clean sentence termination, and minimal trigram copying — cutting repeated bigrams <strong>6.3×</strong> and copying <strong>8.1×</strong>.
+            </p>
+          </div>
+          <div class="glass-card">
+            <h3>3. <code>chosen</code>: HuggingFaceTB/SmolLM2-360M</h3>
+            <p class="card-p">
+              361.8M-parameter <code>safetensors</code> model bridging the 33M–0.6B gap. Achieves the richest continuations (71.0 mean words), preserves unusual names (<code>Zavri</code>), and respects scene constraints (<code>context_00_long</code>) within 2.53 GiB RSS.
+            </p>
+          </div>
+          <div class="glass-card">
+            <h3>4. <code>qwen</code>: Qwen/Qwen3-0.6B</h3>
+            <p class="card-p">
+              596.0M params, 4855.3 MiB RSS. At ~1.7 tok/s on CPU, <code>max_new_tokens=96</code> timed out (&gt;30s), requiring a cap at 36 tokens. Frequently breaks narrative framing into multiple-choice quiz questions (<code>"What is the correct answer? A) A B) B..."</code>).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- P1 Tab 3: Evaluator -->
+      <div class="subtab-content" id="p1-evaluator">
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3>Deterministic Evaluator: <code>story_continuity_rules_v1</code></h3>
+            <p class="card-p">
+              Scores <code>factual_consistency</code>, <code>coherence</code>, <code>progression</code>, and <code>language_quality</code> in &lt;1 ms/text with exact substring quotes. Controlled perturbation checks passed 3/3:
+            </p>
+            <ul class="clean-list">
+              <li><strong><code>ctrl_name_substitution</code>:</strong> Dropped <code>factual_consistency</code> <code>2 → 0</code> when <code>Zavri/Kelm</code> became <code>Lily/Tim</code>.</li>
+              <li><strong><code>ctrl_constraint_contradiction</code>:</strong> Dropped <code>factual_consistency</code> <code>2 → 0</code> when injured <code>Jon</code> climbed a ladder.</li>
+              <li><strong><code>ctrl_repetition_loop</code>:</strong> Dropped <code>language_quality</code> <code>2 → 0</code> and <code>progression</code> <code>2 → 1</code>.</li>
+            </ul>
+          </div>
+          <div class="glass-card">
+            <h3>Human vs. Automatic Agreement &amp; Prometheus-7B</h3>
+            <p class="card-p">
+              Exact agreement reached <strong>1.00</strong> on <code>chosen</code> (<code>progression</code>, <code>language_quality</code>) and <code>tinystories/improved</code> (<code>language_quality</code>). However, rules are too lenient on fluent off-topic drift (e.g. missing key → saving bananas) and missed a Qwen quiz format.
+            </p>
+            <div class="callout warning">
+              <strong>Prometheus-7B-v2.0 CPU Finding:</strong> Loaded in 4.13s (7714.5 MiB RSS) but timed out at <strong>94.5s</strong> on its very first request (90s cap) → <code>BASELINE_ERROR</code>. A 7B GGUF judge is impractical on 4-thread CPU without GPU.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- P1 Tab 4: Qualitative Explorer -->
+      <div class="subtab-content" id="p1-explorer">
+        <div class="glass-card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+            <div>
+              <h3>Qualitative Story &amp; Human Rubric Explorer</h3>
+              <p class="card-p" style="margin-bottom: 0;">Inspect actual human-reviewed outputs (Seed 17) across all 5 systems.</p>
+            </div>
+            <select id="p1PromptSelect" class="form-select" style="padding: 0.5rem 1rem; border-radius: 8px; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-light);">
+              <option value="context_00_long">context_00_long (Iris &amp; Locked Workshop)</option>
+              <option value="names_00_changed">names_00_changed (Zavri &amp; Red Notebook)</option>
+              <option value="ordinary_00">ordinary_00 (Leah, Ben &amp; Missing Red Key)</option>
+            </select>
+          </div>
+          <div id="p1StoryGrid" class="ga-story-grid">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- P1 Tab 5: Recommendations -->
+      <div class="subtab-content" id="p1-recommendations">
+        <div class="grid-2">
+          <div class="glass-card" style="border-color: rgba(245, 158, 11, 0.4);">
+            <span class="mod-badge w8">FOR EDITORS</span>
+            <h3 style="margin-top: 0.75rem;">Recommend: <code>chosen</code> (SmolLM2-360M)</h3>
+            <p class="card-p">
+              Best preserves character identities (<code>Zavri</code>, <code>Ben</code>, <code>Leah</code>), scene constraints (Iris knocking instead of unlocking), and natural dialogue — requiring the least factual/structural rewriting while fitting within CPU limits (21.4s median, 2.53 GiB RSS).
+            </p>
+          </div>
+          <div class="glass-card" style="border-color: rgba(16, 185, 129, 0.4);">
+            <span class="mod-badge" style="background: rgba(16,185,129,0.2); color: #34d399;">FOR WRITERS</span>
+            <h3 style="margin-top: 0.75rem;">Recommend: <code>tinystories/improved</code></h3>
+            <p class="card-p">
+              Achieves the highest lexical diversity (<code>distinct_2 = 0.787</code>), lowest repetition (<code>0.0051</code>), and lowest copying (<code>0.00045</code>) at 7.19s median latency and 891.6 MiB RSS — ideal for fast creative branching, with human verification of long-range constraints.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: INTERACTIVE PLAYGROUND                                        -->
+    <!-- ===================================================================== -->
+    <div class="view-panel" id="view-playground">
+      <div class="view-header">
+        <div>
+          <span class="view-tag w2">INTERACTIVE SANDBOX</span>
+          <h1 class="view-title">Live N-Gram Generator &amp; Softmax Lab</h1>
+          <p class="view-subtitle">Experiment with character N-gram conditioning and temperature scaling directly in your browser.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Live N-Gram Generator -->
+        <div class="glass-card">
+          <h3>1. Live Character N-Gram Generator</h3>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+            <div>
+              <label style="font-size: 0.8rem; color: var(--text-secondary);">Context Order ($n$): <strong id="pgOrderVal">4</strong></label>
+              <input type="range" id="pgOrderSlider" min="1" max="5" value="4" style="width: 100%;" />
+            </div>
+            <div>
+              <label style="font-size: 0.8rem; color: var(--text-secondary);">Temperature ($T$): <strong id="pgTempVal">1.0</strong></label>
+              <input type="range" id="pgTempSlider" min="0.1" max="2.5" step="0.1" value="1.0" style="width: 100%;" />
+            </div>
+          </div>
+          <div style="margin-bottom: 1rem;">
+            <label style="font-size: 0.8rem; color: var(--text-secondary);">Prompt Seed:</label>
+            <input type="text" id="pgPromptInput" value="To be, or not " style="width: 100%; padding: 0.5rem 0.75rem; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border-light); color: var(--text-primary); font-family: var(--font-mono);" />
+          </div>
+          <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem;">
+            <button class="btn btn-primary btn-sm" id="pgGenerateBtn">⚡ Generate 260 Chars</button>
+            <button class="btn btn-glass btn-sm" id="pgGreedyBtn">🔒 Test Greedy (T=0.1)</button>
+          </div>
+          <div class="ga-gen-output" id="pgOutput">Click "Generate 260 Chars" to sample from the embedded Shakespeare + Story corpus...</div>
+          <div class="mod-metrics" style="margin-top: 1rem;">
+            <div class="mm-item"><span>Distinct-2</span><strong id="pgDistinct2">—</strong></div>
+            <div class="mm-item"><span>Repetition</span><strong id="pgRepetition">—</strong></div>
+            <div class="mm-item"><span>Avg Word Len</span><strong id="pgWordLen">—</strong></div>
+          </div>
+        </div>
+
+        <!-- Softmax Temperature Visualizer -->
+        <div class="glass-card">
+          <h3>2. Temperature Softmax Probability Reshaping</h3>
+          <p class="card-p">
+            Slide $T$ to see how $P_T(x_i) = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$ sharpens toward greedy argmax ($T \to 0$) or flattens toward uniform exploration ($T \to 2.5$).
+          </p>
+          <div style="margin: 1rem 0;">
+            <label style="font-size: 0.85rem; color: var(--text-secondary);">Softmax Temperature ($T$): <strong id="smTempVal" style="color: var(--cyan);">1.0</strong></label>
+            <input type="range" id="smTempSlider" min="0.1" max="2.5" step="0.05" value="1.0" style="width: 100%;" />
+          </div>
+          <div id="smBarsContainer" class="ga-softmax-bars">
+            <!-- Populated by app.js -->
+          </div>
+          <div class="callout info" style="margin-top: 1.25rem;">
+            <strong>Entropy Insight:</strong> At $T=0.1$, the top token captures ~100% of probability mass (risking repetition loops). At $T=2.5$, tail tokens gain significant mass, increasing <code>novelty3</code> at the cost of occasional typos.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 5: ORAL DEFENSE STATION                                          -->
+    <!-- ===================================================================== -->
+    <div class="view-panel" id="view-defense">
+      <div class="view-header">
+        <div>
+          <span class="view-tag w4">ORAL DEFENSE STATION</span>
+          <h1 class="view-title">Defense Prep — Prof. Zhan Amangeldiyev</h1>
+          <p class="view-subtitle">High-yield technical questions &amp; verified answers for Lab 1 and Practical 1.</p>
+        </div>
+      </div>
+
+      <div class="defense-list" id="defenseQuestionsList">
+        <!-- Populated by app.js -->
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 6: COURSE ROADMAP                                                -->
+    <!-- ===================================================================== -->
+    <div class="view-panel" id="view-roadmap">
+      <div class="view-header">
+        <div>
+          <span class="view-tag future">COURSE SYLLABUS</span>
+          <h1 class="view-title">Generative Algorithms Roadmap</h1>
+          <p class="view-subtitle">Astana IT University • Instructor: Zhan Amangeldiyev</p>
+        </div>
+      </div>
+
+      <div class="modules-grid">
+        <div class="module-card">
+          <div class="module-card-top"><span class="mod-badge w1">MODULE 01</span><span class="mod-status done">✓ Done</span></div>
+          <h3 class="mod-title">Rule-Based &amp; N-Gram Generators</h3>
+          <p class="mod-desc">Grammars, empirical distributions, Markov conditioning, temperature scaling, and diversity/novelty trade-offs (Lab 1).</p>
+        </div>
+        <div class="module-card">
+          <div class="module-card-top"><span class="mod-badge w8">MODULE 02</span><span class="mod-status done">✓ Done</span></div>
+          <h3 class="mod-title">Neural LMs &amp; Story Evaluation</h3>
+          <p class="mod-desc">Custom GRU training, pretrained SLMs (TinyStories, SmolLM2, Qwen3), reranking, and rule/human evaluation (Practical 1).</p>
+        </div>
+        <div class="module-card">
+          <div class="module-card-top"><span class="mod-badge future">MODULE 03</span><span class="mod-status">Upcoming</span></div>
+          <h3 class="mod-title">Latent Variable Models (VAEs)</h3>
+          <p class="mod-desc">Variational inference, ELBO objective, reparameterization trick, and KL-divergence regularization.</p>
+        </div>
+        <div class="module-card">
+          <div class="module-card-top"><span class="mod-badge future">MODULE 04</span><span class="mod-status">Upcoming</span></div>
+          <h3 class="mod-title">Adversarial &amp; Diffusion Models</h3>
+          <p class="mod-desc">GAN minimax games, DDPM forward/reverse processes, score matching, and flow-matching generative trajectories.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span><strong>GA.LAB</strong> — Generative Algorithms • Prof. Zhan Amangeldiyev • AITU</span>
+      <span>Built by Angsar Shaumen (AAI-2501M)</span>
+    </div>
+  </footer>
+
+  <script src="app.js?v=1.0.0"></script>
+</body>
+</html>
