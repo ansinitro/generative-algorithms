@@ -214,6 +214,28 @@ let activeCategory = 'all';
 let activeTopicId = GA_TOPICS[0].id;
 let isTestMode = false;
 let completedIds = new Set(JSON.parse(localStorage.getItem('ga_completed_topics') || '[]'));
+let readerFontSize = Math.min(20, Math.max(14, parseInt(localStorage.getItem('ga_study_font') || '16', 10)));
+
+function applyFontSize() {
+  document.documentElement.style.setProperty('--reader-font-size', `${readerFontSize}px`);
+  localStorage.setItem('ga_study_font', String(readerFontSize));
+}
+
+function updateThemeIcon() {
+  const btn = document.getElementById('btn-theme-toggle');
+  if (!btn) return;
+  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+  btn.textContent = isDark ? '☀️' : '🌙';
+}
+
+function closeMobileSidebar() {
+  const sidebar = document.getElementById('study-sidebar');
+  const backdrop = document.getElementById('study-backdrop');
+  const toggleBtn = document.getElementById('btn-sidebar-toggle');
+  if (sidebar) sidebar.classList.remove('mobile-open');
+  if (backdrop) backdrop.classList.remove('open');
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+}
 
 function renderMathIn(el) {
   if (window.renderMathInElement && el) {
@@ -242,17 +264,31 @@ function renderSidebar() {
     return catOk && qOk;
   });
 
-  list.innerHTML = filtered.map(t => `
-    <div class="topic-item ${t.id === activeTopicId ? 'active' : ''}" onclick="selectTopic('${t.id}')">
-      <span class="topic-status">${completedIds.has(t.id) ? '✅' : t.step}</span>
-      <span class="topic-name">${t.title}</span>
-    </div>
-  `).join('');
+  if (!filtered.length) {
+    list.innerHTML = `<div style="padding: 1.5rem 1rem; color: var(--text-muted); text-align: center; font-size: 0.88rem;">No matching lessons found.</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(t => {
+    const mastered = completedIds.has(t.id);
+    const active = t.id === activeTopicId;
+    return `
+      <div class="topic-item ${active ? 'active' : ''} ${mastered ? 'mastered' : ''}" role="button" tabindex="0" onclick="selectTopic('${t.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTopic('${t.id}');}">
+        <span class="topic-check">${mastered ? '✓' : t.step}</span>
+        <div class="topic-meta">
+          <div class="topic-num-tag">Lesson ${t.step} • ${t.category.toUpperCase()}</div>
+          <div class="topic-title">${t.title}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function selectTopic(id) {
   activeTopicId = id;
   renderSidebar();
+  closeMobileSidebar();
+
   const t = GA_TOPICS.find(x => x.id === id) || GA_TOPICS[0];
   const idx = GA_TOPICS.findIndex(x => x.id === t.id);
   const prevTopic = idx > 0 ? GA_TOPICS[idx - 1] : null;
@@ -262,57 +298,88 @@ function selectTopic(id) {
 
   reader.innerHTML = `
     <div class="topic-header">
-      <span class="topic-badge">LESSON ${t.step} • ${t.category.toUpperCase()}</span>
-      <h1>${t.title}</h1>
-      <button class="btn-subtle" onclick="toggleDone('${t.id}')">
-        ${isDone ? '✓ Mastered' : 'Mark as Mastered'}
-      </button>
-    </div>
-
-    <div class="section-box" style="border-left: 3px solid #38bdf8;">
-      <h3>🎯 1. Start Here (Plain-English Intuition)</h3>
-      <p>${t.startHere}</p>
-    </div>
-
-    <div class="section-box" style="border-left: 3px solid #34d399;">
-      <h3>🧮 2. Worked Toy Example (Step-by-Step)</h3>
-      <p>${t.toyExample}</p>
-    </div>
-
-    <div class="formula-card ${isTestMode ? 'blurred-formula' : ''}" id="formula-box" onclick="this.classList.remove('blurred-formula')">
-      <div class="formula-label">📐 3. Core Equation ${isTestMode ? '(Click to Reveal)' : ''}</div>
-      <div class="formula-math">$$${t.formula}$$</div>
-    </div>
-
-    <div class="section-box">
-      <h3>🔤 Variable Breakdown</h3>
-      <div class="vars-grid">
-        ${t.variables.map(([sym, desc]) => `
-          <div class="var-row">
-            <code class="var-sym">$${sym}$</code>
-            <span class="var-desc">${desc}</span>
-          </div>
-        `).join('')}
+      <div class="topic-breadcrumb">
+        <span>Generative Algorithms</span>
+        <span>/</span>
+        <span>${t.category.toUpperCase()}</span>
+        <span>/</span>
+        <span>Lesson ${t.step} of ${GA_TOPICS.length}</span>
+      </div>
+      <h1 class="topic-main-title">${t.title}</h1>
+      <div class="topic-stats-row">
+        <button class="btn-tool btn-mastered ${isDone ? 'active' : ''}" onclick="toggleDone('${t.id}')">
+          ${isDone ? '✓ Mastered' : '○ Mark as Mastered'}
+        </button>
       </div>
     </div>
 
-    <div class="section-box" style="border-left: 3px solid #f59e0b;">
-      <h3>⚠️ 4. Common Pitfalls &amp; Defense Traps</h3>
-      <p>${t.trap}</p>
+    <div class="study-section">
+      <h2 class="study-section-title"><span class="section-icon">🎯</span> 1. Start Here (Plain-English Intuition)</h2>
+      <div class="ga-lesson-card accent-blue"><p>${t.startHere}</p></div>
     </div>
 
-    <div class="section-box" style="border-left: 3px solid #a855f7;">
-      <h3>💡 5. Active Recall Check</h3>
-      <p><strong>Q:</strong> ${t.checkQ}</p>
-      <button class="btn-subtle" style="margin-top: 0.65rem;" onclick="document.getElementById('recall-ans').style.display='block'; this.style.display='none';">Reveal Model Answer</button>
-      <p id="recall-ans" style="display: none; margin-top: 0.75rem; color: #34d399;"><strong>Model Answer:</strong> ${t.checkA}</p>
+    <div class="study-section">
+      <h2 class="study-section-title"><span class="section-icon">🧮</span> 2. Worked Toy Example (Step-by-Step)</h2>
+      <div class="ga-lesson-card accent-emerald"><p>${t.toyExample}</p></div>
     </div>
 
-    <div style="display: flex; justify-content: space-between; margin-top: 1.5rem; gap: 1rem;">
-      ${prevTopic ? `<button class="btn-subtle" onclick="selectTopic('${prevTopic.id}')">← ${prevTopic.step}. ${prevTopic.title}</button>` : '<span></span>'}
-      ${nextTopic ? `<button class="btn-subtle" onclick="selectTopic('${nextTopic.id}')">${nextTopic.step}. ${nextTopic.title} →</button>` : '<span></span>'}
+    <div class="formula-hero-card">
+      <div class="formula-card-top">
+        <span class="formula-card-tag">📐 3. Core Equation</span>
+        <div class="formula-actions">
+          <button class="btn-subtle" onclick="document.getElementById('formula-box').classList.toggle('blurred')">
+            ${isTestMode ? '👁️ Toggle Blur' : '🙈 Hide / Quiz'}
+          </button>
+        </div>
+      </div>
+      <div class="formula-display-box ${isTestMode ? 'blurred' : ''}" id="formula-box" onclick="this.classList.remove('blurred')">
+        $$${t.formula}$$
+      </div>
+    </div>
+
+    <div class="study-section">
+      <h2 class="study-section-title"><span class="section-icon">🔤</span> Variable Breakdown</h2>
+      <div class="variable-table-wrap">
+        <table class="variable-table">
+          <thead>
+            <tr><th>Symbol</th><th>Meaning &amp; Role</th></tr>
+          </thead>
+          <tbody>
+            ${t.variables.map(([sym, desc]) => `
+              <tr>
+                <td class="variable-symbol">$${sym}$</td>
+                <td>${desc}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="study-section">
+      <h2 class="study-section-title"><span class="section-icon">⚠️</span> 4. Common Pitfalls &amp; Defense Traps</h2>
+      <div class="ga-lesson-card accent-amber"><p>${t.trap}</p></div>
+    </div>
+
+    <div class="study-section">
+      <h2 class="study-section-title"><span class="section-icon">💡</span> 5. Active Recall Check</h2>
+      <div class="ga-lesson-card accent-purple">
+        <p><strong>Q:</strong> ${t.checkQ}</p>
+        <button class="btn-subtle" style="margin-top: 0.75rem; padding: 0.45rem 0.85rem;" onclick="document.getElementById('recall-ans').style.display='block'; this.style.display='none';">Reveal Model Answer</button>
+        <p id="recall-ans" style="display: none; margin-top: 0.85rem; color: var(--accent-emerald);"><strong>Model Answer:</strong> ${t.checkA}</p>
+      </div>
+    </div>
+
+    <div class="topic-nav-footer">
+      ${prevTopic ? `<button class="btn-nav-topic" onclick="selectTopic('${prevTopic.id}')">← ${prevTopic.step}. ${prevTopic.title}</button>` : '<span></span>'}
+      ${nextTopic ? `<button class="btn-nav-topic" onclick="selectTopic('${nextTopic.id}')">${nextTopic.step}. ${nextTopic.title} →</button>` : '<span></span>'}
+    </div>
+
+    <div class="ga-kbd-hint">
+      Tips: Press <strong>← / →</strong> for Prev/Next lesson • <strong>Ctrl/⌘+K</strong> to search • <strong>A− / A+</strong> for reading comfort
     </div>
   `;
+
   renderMathIn(reader);
   document.getElementById('study-main-scroll').scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -331,6 +398,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (kbdHint) {
     kbdHint.textContent = /Mac|iPhone|iPad/i.test(navigator.platform) ? '⌘K' : 'Ctrl+K';
   }
+  applyFontSize();
+  updateThemeIcon();
   updateProgress();
   renderSidebar();
   selectTopic(activeTopicId);
@@ -344,7 +413,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  document.getElementById('study-search-input').addEventListener('input', renderSidebar);
+  const searchInput = document.getElementById('study-search-input');
+  searchInput.addEventListener('input', renderSidebar);
 
   document.getElementById('btn-mode-study').addEventListener('click', () => {
     isTestMode = false;
@@ -360,15 +430,62 @@ document.addEventListener('DOMContentLoaded', () => {
     selectTopic(activeTopicId);
   });
 
-  document.getElementById('btn-theme-toggle').addEventListener('click', () => {
-    const html = document.documentElement;
-    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  document.getElementById('btn-font-dec').addEventListener('click', () => {
+    readerFontSize = Math.max(14, readerFontSize - 1);
+    applyFontSize();
   });
 
+  document.getElementById('btn-font-inc').addEventListener('click', () => {
+    readerFontSize = Math.min(20, readerFontSize + 1);
+    applyFontSize();
+  });
+
+  document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+    const html = document.documentElement;
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('ga_theme', next);
+    updateThemeIcon();
+  });
+
+  const toggleBtn = document.getElementById('btn-sidebar-toggle');
+  const sidebar = document.getElementById('study-sidebar');
+  const backdrop = document.getElementById('study-backdrop');
+  toggleBtn.addEventListener('click', () => {
+    if (window.innerWidth <= 768) {
+      const open = sidebar.classList.toggle('mobile-open');
+      backdrop.classList.toggle('open', open);
+      toggleBtn.setAttribute('aria-expanded', String(open));
+    } else {
+      const collapsed = sidebar.classList.toggle('collapsed');
+      toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+    }
+  });
+  backdrop.addEventListener('click', closeMobileSidebar);
+
   document.addEventListener('keydown', e => {
+    const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      document.getElementById('study-search-input').focus();
+      searchInput.focus();
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (inInput) {
+        searchInput.value = '';
+        searchInput.blur();
+        renderSidebar();
+      }
+      closeMobileSidebar();
+      return;
+    }
+    if (inInput) return;
+
+    const idx = GA_TOPICS.findIndex(x => x.id === activeTopicId);
+    if ((e.key === 'ArrowRight' || e.key === 'j') && idx < GA_TOPICS.length - 1) {
+      selectTopic(GA_TOPICS[idx + 1].id);
+    } else if ((e.key === 'ArrowLeft' || e.key === 'k') && idx > 0) {
+      selectTopic(GA_TOPICS[idx - 1].id);
     }
   });
 });

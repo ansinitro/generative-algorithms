@@ -99,6 +99,13 @@ function handleRoute() {
 
 window.addEventListener('hashchange', handleRoute);
 window.addEventListener('DOMContentLoaded', () => {
+  const dashCount = document.getElementById('dashMasteryCount');
+  if (dashCount) {
+    try {
+      const done = JSON.parse(localStorage.getItem('ga_completed_topics') || '[]');
+      dashCount.textContent = `${done.length} / 12`;
+    } catch (_) {}
+  }
   handleRoute();
   initCharts();
   initStoryExplorer();

@@ -3,8 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GA Study Hub — Generative Algorithms Formula &amp; Exam Sprint</title>
-  <meta name="description" content="Formula flashcards, term-by-term variable breakdowns, and oral defense intuition for Generative Algorithms (Prof. Zhan Amangeldiyev, AITU)." />
+  <title>GA Study Hub — Generative Algorithms From Scratch</title>
+  <meta name="description" content="Step-by-step from-scratch guide, worked examples, formula flashcards, and active recall for Generative Algorithms (Prof. Zhan Amangeldiyev, AITU)." />
+
+  <!-- Apply saved theme before paint to prevent flash -->
+  <script>
+    (function() {
+      var saved = localStorage.getItem('ga_theme');
+      var theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,14 +23,15 @@
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 
-  <link rel="stylesheet" href="study.css?v=1.0.0" />
+  <link rel="stylesheet" href="study.css?v=2.0.0" />
 </head>
 <body>
   <header class="study-nav">
     <div class="study-nav-left">
+      <button class="btn-icon" id="btn-sidebar-toggle" title="Toggle Lessons Sidebar" aria-label="Toggle lessons sidebar" aria-expanded="false">☰</button>
       <a href="study.html" class="study-brand">
         <span>🧬 GA Study Hub</span>
-        <span class="brand-badge">Generative Algorithms</span>
+        <span class="brand-badge">From Scratch</span>
       </a>
     </div>
 
@@ -37,22 +47,26 @@
     </div>
 
     <div class="study-nav-right">
-      <a href="cheatsheet.html" target="_blank" class="btn-subtle" style="display: inline-flex; align-items: center; gap: 0.35rem; color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); text-decoration: none; padding: 0.4rem 0.75rem; font-weight: 600; font-size: 0.8125rem;">
+      <button class="btn-icon" id="btn-font-dec" title="Decrease font size" aria-label="Decrease font size" style="font-size: 0.78rem; font-weight: 700;">A−</button>
+      <button class="btn-icon" id="btn-font-inc" title="Increase font size" aria-label="Increase font size" style="font-size: 0.85rem; font-weight: 700;">A+</button>
+      <a href="cheatsheet.html" target="_blank" class="btn-subtle ga-hide-xs" style="color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); text-decoration: none; padding: 0.4rem 0.75rem; font-weight: 600; font-size: 0.8125rem;">
         <span>⚡</span> <span>Cheatsheet</span>
       </a>
-      <button class="btn-icon" id="btn-theme-toggle" title="Switch Theme">☀️</button>
+      <button class="btn-icon" id="btn-theme-toggle" title="Switch Theme" aria-label="Switch color theme">☀️</button>
       <a href="index.html" class="btn-portfolio" title="Return to GA Portfolio">
         <span>←</span> <span>Portfolio</span>
       </a>
     </div>
   </header>
 
+  <div class="ga-study-backdrop" id="study-backdrop"></div>
+
   <div class="study-app">
     <aside class="study-sidebar" id="study-sidebar">
       <div class="sidebar-header">
         <div class="search-box">
           <span class="search-icon">🔍</span>
-          <input type="search" id="study-search-input" placeholder="Search formulas, variables..." autocomplete="off" />
+          <input type="search" id="study-search-input" placeholder="Search lessons, formulas..." autocomplete="off" aria-label="Search lessons and formulas" />
           <span class="kbd-shortcut" id="kbd-shortcut-hint">Ctrl+K</span>
         </div>
       </div>
@@ -84,6 +98,6 @@
     </main>
   </div>
 
-  <script src="study.js?v=1.0.0"></script>
+  <script src="study.js?v=2.0.0"></script>
 </body>
 </html>

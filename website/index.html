@@ -53,7 +53,7 @@
       <!-- Desktop Nav Links -->
       <nav id="mainNav">
         <a href="#/overview" class="nav-item active" data-route="overview">Dashboard</a>
-        <a href="#/practical1" class="nav-item" data-route="practical1" style="color: #fbbf24; font-weight: 700; border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 9999px; padding: 0.35rem 0.85rem; background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(217, 119, 6, 0.12)); margin-right: 0.25rem; box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);">📖 Practical 1: Story Systems</a>
+        <a href="#/practical1" class="nav-item nav-pill-gold" data-route="practical1">📖 Practical 1</a>
         <div class="nav-dropdown">
           <button class="nav-item nav-drop-trigger" id="hwDropdownBtn">
             <span>Labs &amp; Practicals</span>
@@ -86,7 +86,7 @@
         </div>
         <a href="#/playground" class="nav-item" data-route="playground">Playground</a>
         <a href="#/defense" class="nav-item nav-item-highlight" data-route="defense">🎯 Defense Station</a>
-        <a href="study.html" class="nav-item" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(139, 92, 246, 0.25)); color: #60a5fa; font-weight: 700; border: 1px solid rgba(59, 130, 246, 0.5); border-radius: 9999px; padding: 0.35rem 0.85rem;" title="Generative Algorithms Formulas, Variables &amp; Open Questions">⚡ Study Hub</a>
+        <a href="study.html" class="nav-item nav-pill-blue" title="Generative Algorithms Formulas, Variables &amp; Open Questions">⚡ Study Hub</a>
       </nav>
 
       <!-- Action Utilities -->
@@ -188,6 +188,24 @@
           </div>
         </div>
       </section>
+
+      <!-- Guided Start Path Strip (Synced with Study Hub) -->
+      <div class="ga-path-strip">
+        <div class="ga-path-steps">
+          <span style="font-size: 0.78rem; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.05em; margin-right: 0.25rem;">Start Path:</span>
+          <a href="#/lab1" class="ga-path-step">1. Lab 1</a>
+          <span class="ga-path-arrow">→</span>
+          <a href="#/practical1" class="ga-path-step">2. Practical 1</a>
+          <span class="ga-path-arrow">→</span>
+          <a href="#/playground" class="ga-path-step">3. Playground</a>
+          <span class="ga-path-arrow">→</span>
+          <a href="#/defense" class="ga-path-step">4. Defense</a>
+        </div>
+        <a href="study.html" class="ga-mastery-pill" id="dashMasteryPill">
+          <span>⚡ Study Mastery:</span>
+          <strong id="dashMasteryCount">0 / 12</strong>
+        </a>
+      </div>
 
       <!-- Module Cards Grid -->
       <section class="section-block">
