@@ -413,6 +413,22 @@
           <div class="callout success">
             <strong>Why <code>ORDER = 5, TEMP = 3.0</code> Wins:</strong> Order 5 is strong enough to lock in valid English morphology (<code>valid = 0.958</code>), while high temperature ($T = 3.0$) prevents verbatim Shakespeare memorization (<code>novelty3 = 0.962</code>) and maximizes bigram variety (<code>distinct2 = 0.998</code>).
           </div>
+
+          <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem; color: var(--text-primary);">Top 5 of 81 Grid Search Configurations (<code>seed = 42</code>, <code>length = 3000</code>)</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Rank</th><th>ORDER</th><th>TEMP</th><th>valid</th><th>distinct2</th><th>novelty3</th><th>SCORE</th></tr>
+              </thead>
+              <tbody>
+                <tr style="background: rgba(0, 242, 254, 0.08);"><td><strong>#1</strong></td><td>5</td><td>3.0</td><td>0.958</td><td>0.998</td><td>0.962</td><td><strong style="color: var(--cyan);">0.920</strong></td></tr>
+                <tr><td>#2</td><td>5</td><td>2.5</td><td>0.944</td><td>0.992</td><td>0.976</td><td>0.914</td></tr>
+                <tr><td>#3</td><td>5</td><td>1.2</td><td>0.976</td><td>0.993</td><td>0.942</td><td>0.913</td></tr>
+                <tr><td>#4</td><td>5</td><td>1.5</td><td>0.951</td><td>0.992</td><td>0.966</td><td>0.911</td></tr>
+                <tr><td>#5</td><td>5</td><td>2.0</td><td>0.953</td><td>0.996</td><td>0.958</td><td>0.910</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -623,6 +639,7 @@
               <option value="ordinary_00">ordinary_00 (Leah, Ben &amp; Missing Red Key)</option>
             </select>
           </div>
+          <div id="p1PrefixBox" class="callout info" style="margin-top: 1rem; font-size: 0.88rem; line-height: 1.6;"></div>
           <div id="p1StoryGrid" class="ga-story-grid">
             <!-- Populated by app.js -->
           </div>

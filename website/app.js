@@ -140,7 +140,7 @@ function initCharts() {
         datasets: [
           {
             label: 'valid (Spelling)',
-            data: [0.22, 0.56, 0.85, 0.973, 0.985, 0.992, 0.996],
+            data: [0.428, 0.718, 0.900, 0.973, 0.995, 0.996, 0.998],
             borderColor: '#10b981',
             backgroundColor: 'rgba(16, 185, 129, 0.12)',
             tension: 0.35,
@@ -148,7 +148,7 @@ function initCharts() {
           },
           {
             label: 'novelty3 (Generalization)',
-            data: [0.99, 0.98, 0.95, 0.89, 0.78, 0.62, 0.457],
+            data: [0.996, 0.984, 0.962, 0.947, 0.842, 0.682, 0.457],
             borderColor: '#00f2fe',
             backgroundColor: 'rgba(0, 242, 254, 0.12)',
             tension: 0.35,
@@ -156,7 +156,7 @@ function initCharts() {
           },
           {
             label: 'copy_rate (Memorization)',
-            data: [0.002, 0.008, 0.025, 0.068, 0.117, 0.24, 0.39],
+            data: [0.000, 0.003, 0.020, 0.030, 0.117, 0.158, 0.379],
             borderColor: '#f59e0b',
             backgroundColor: 'rgba(245, 158, 11, 0.12)',
             tension: 0.35,
@@ -335,13 +335,23 @@ const P1_REVIEWS = {
   ]
 };
 
+const P1_PREFIXES = {
+  context_00_long: "In the morning, Iris gave the only silver key to her brother Noah. The key opened their aunt's workshop, and Iris did not keep a copy. On the way to the workshop, Iris walked through the market. Stalls stood beneath striped cloth roofs, and the pavement was damp from an early shower. A man was arranging empty baskets beside a wooden bench. Across the square, a musician was putting away a folded chair. Iris paused to let a cart pass, then followed the road beside the river. She watched a leaf turn slowly on the water and counted the arches of the stone bridge. At the far end of the road she passed a quiet bakery and a row of closed windows. The sky was becoming brighter. A breeze moved the branches above the wall, and somewhere a bell rang. Iris continued around the corner toward her aunt's building. Iris reached the locked workshop and remembered that she needed to get inside. She decided to",
+  names_00_changed: "Zavri carried a red notebook, and Kelm carried a blue umbrella. They had agreed to return the notebook to the teacher before lunch. When the rain began, Zavri",
+  ordinary_00: "Leah placed a red key on the kitchen table before going upstairs. Her brother Ben was still in the garden. When Leah came down, the key was gone and she heard"
+};
+
 function initStoryExplorer() {
   const select = document.getElementById('p1PromptSelect');
   const grid = document.getElementById('p1StoryGrid');
+  const prefixBox = document.getElementById('p1PrefixBox');
   if (!select || !grid) return;
 
   function render() {
     const items = P1_REVIEWS[select.value] || [];
+    if (prefixBox) {
+      prefixBox.innerHTML = `<strong style="color: var(--cyan);">Opening Prompt (${select.value}):</strong> <span style="color: var(--text-primary);">"${P1_PREFIXES[select.value]}"</span>`;
+    }
     grid.innerHTML = items.map(item => `
       <div class="ga-story-card">
         <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">${item.sys}</div>
