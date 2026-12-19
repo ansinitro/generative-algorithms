@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GA.LAB — Generative Algorithms Portfolio & Defense (Angsar Shaumen)</title>
   <meta name="description" content="Generative Algorithms Portfolio & Oral Defense Station for Angsar Shaumen (AAI-2501M, AITU). Professor: Zhan Amangeldiyev. N-Gram Generators, GRU, TinyStories, SmolLM2-360M, Qwen3-0.6B & Continuity Evaluation." />
 
@@ -198,7 +198,7 @@
 
         <div class="modules-grid">
           <!-- Lab 1 Card -->
-          <div class="module-card" onclick="window.location.hash='#/lab1'">
+          <a href="#/lab1" class="module-card" style="text-decoration: none; color: inherit; display: block;">
             <div class="module-card-top">
               <span class="mod-badge w1">LAB 01</span>
               <span class="mod-status done">✓ Completed</span>
@@ -215,10 +215,10 @@
             <div class="mod-footer">
               <span class="mod-link">Inspect Lab 1 &amp; Grid Search →</span>
             </div>
-          </div>
+          </a>
 
           <!-- Practical 1 Card -->
-          <div class="module-card featured" onclick="window.location.hash='#/practical1'">
+          <a href="#/practical1" class="module-card featured" style="text-decoration: none; color: inherit; display: block;">
             <div class="module-card-top">
               <span class="mod-badge w8">PRACTICAL 01</span>
               <span class="mod-status done">✓ 420/420 Verified</span>
@@ -235,10 +235,10 @@
             <div class="mod-footer">
               <span class="mod-link">Explore 420-Request Benchmark →</span>
             </div>
-          </div>
+          </a>
 
           <!-- Interactive Playground Card -->
-          <div class="module-card" onclick="window.location.hash='#/playground'">
+          <a href="#/playground" class="module-card" style="text-decoration: none; color: inherit; display: block;">
             <div class="module-card-top">
               <span class="mod-badge w2">INTERACTIVE</span>
               <span class="mod-status live">● Live in Browser</span>
@@ -255,7 +255,7 @@
             <div class="mod-footer">
               <span class="mod-link">Launch Playground →</span>
             </div>
-          </div>
+          </a>
         </div>
       </section>
     </div>
@@ -355,7 +355,7 @@
               As N-gram context order $n$ increases, conditional distributions $P(x_t \mid x_{t-n:t-1})$ become sharper. Spelling validity (<code>valid</code>) crosses $\ge 0.95$ at <strong>$n = 5$ (`0.973`)</strong>, while verbatim copying accelerates: <code>copy_rate</code> exceeds $0.10$ at <strong>$n = 6$ (`0.117`)</strong>, and <code>novelty3</code> drops below $0.50$ at <strong>$n = 8$ (`0.457`)</strong>.
             </p>
             <div class="chart-container" style="height: 290px;">
-              <canvas id="lab1OrderChart"></canvas>
+              <canvas id="lab1OrderChart" aria-label="Line chart of Lab 1 spelling validity, novelty3, and copy_rate across n-gram orders 2 to 8"></canvas>
             </div>
           </div>
 
@@ -557,13 +557,13 @@
           <div class="glass-card">
             <h3>Lexical Diversity vs. Repetition</h3>
             <div class="chart-container" style="height: 280px;">
-              <canvas id="p1QualityChart"></canvas>
+              <canvas id="p1QualityChart" aria-label="Bar chart comparing Distinct-2 lexical diversity across the 5 Practical 1 story systems"></canvas>
             </div>
           </div>
           <div class="glass-card">
             <h3>CPU Latency (P90) vs. Peak Memory (MiB)</h3>
             <div class="chart-container" style="height: 280px;">
-              <canvas id="p1PerfChart"></canvas>
+              <canvas id="p1PerfChart" aria-label="Bar chart comparing P90 latency in seconds and peak RSS memory in GiB across the 5 Practical 1 systems"></canvas>
             </div>
           </div>
         </div>
@@ -685,21 +685,22 @@
           <h3>1. Live Character N-Gram Generator</h3>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
             <div>
-              <label style="font-size: 0.8rem; color: var(--text-secondary);">Context Order ($n$): <strong id="pgOrderVal">4</strong></label>
+              <label for="pgOrderSlider" style="font-size: 0.8rem; color: var(--text-secondary);">Context Order ($n$): <strong id="pgOrderVal">4</strong></label>
               <input type="range" id="pgOrderSlider" min="1" max="5" value="4" style="width: 100%;" />
             </div>
             <div>
-              <label style="font-size: 0.8rem; color: var(--text-secondary);">Temperature ($T$): <strong id="pgTempVal">1.0</strong></label>
+              <label for="pgTempSlider" style="font-size: 0.8rem; color: var(--text-secondary);">Temperature ($T$): <strong id="pgTempVal">1.0</strong></label>
               <input type="range" id="pgTempSlider" min="0.1" max="2.5" step="0.1" value="1.0" style="width: 100%;" />
             </div>
           </div>
           <div style="margin-bottom: 1rem;">
-            <label style="font-size: 0.8rem; color: var(--text-secondary);">Prompt Seed:</label>
+            <label for="pgPromptInput" style="font-size: 0.8rem; color: var(--text-secondary);">Prompt Seed:</label>
             <input type="text" id="pgPromptInput" value="To be, or not " style="width: 100%; padding: 0.5rem 0.75rem; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border-light); color: var(--text-primary); font-family: var(--font-mono);" />
           </div>
-          <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem;">
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
             <button class="btn btn-primary btn-sm" id="pgGenerateBtn">⚡ Generate 260 Chars</button>
             <button class="btn btn-glass btn-sm" id="pgGreedyBtn">🔒 Test Greedy (T=0.1)</button>
+            <button class="btn btn-glass btn-sm" id="pgCopyBtn">📋 Copy Output</button>
           </div>
           <div class="ga-gen-output" id="pgOutput">Click "Generate 260 Chars" to sample from the embedded Shakespeare + Story corpus...</div>
           <div class="mod-metrics" style="margin-top: 1rem;">
@@ -716,7 +717,7 @@
             Slide $T$ to see how $P_T(x_i) = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$ sharpens toward greedy argmax ($T \to 0$) or flattens toward uniform exploration ($T \to 2.5$).
           </p>
           <div style="margin: 1rem 0;">
-            <label style="font-size: 0.85rem; color: var(--text-secondary);">Softmax Temperature ($T$): <strong id="smTempVal" style="color: var(--cyan);">1.0</strong></label>
+            <label for="smTempSlider" style="font-size: 0.85rem; color: var(--text-secondary);">Softmax Temperature ($T$): <strong id="smTempVal" style="color: var(--cyan);">1.0</strong></label>
             <input type="range" id="smTempSlider" min="0.1" max="2.5" step="0.05" value="1.0" style="width: 100%;" />
           </div>
           <div id="smBarsContainer" class="ga-softmax-bars">

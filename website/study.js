@@ -327,6 +327,10 @@ window.toggleDone = function (id) {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  const kbdHint = document.getElementById('kbd-shortcut-hint');
+  if (kbdHint) {
+    kbdHint.textContent = /Mac|iPhone|iPad/i.test(navigator.platform) ? '⌘K' : 'Ctrl+K';
+  }
   updateProgress();
   renderSidebar();
   selectTopic(activeTopicId);

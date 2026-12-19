@@ -72,6 +72,7 @@ function renderMath() {
 function handleRoute() {
   const parts = window.location.hash.replace('#/', '').split('/');
   const hash = parts[0] || 'overview';
+  const subpath = parts[1];
   const targetRoute = ROUTES.includes(hash) ? hash : 'overview';
 
   document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
@@ -82,6 +83,11 @@ function handleRoute() {
     const route = link.getAttribute('data-route') || (link.getAttribute('href') || '').replace('#/', '');
     link.classList.toggle('active', route === targetRoute);
   });
+
+  if (subpath && activePanel) {
+    const subBtn = activePanel.querySelector(`.subtab-btn[data-target="${targetRoute}-${subpath}"], .subtab-btn[data-target="p1-${subpath}"], .subtab-btn[data-target="${subpath}"]`);
+    if (subBtn) subBtn.click();
+  }
 
   const drawer = document.getElementById('mobileDrawer');
   if (drawer) drawer.classList.remove('open');
@@ -426,6 +432,7 @@ function initPlayground() {
   const promptInput = document.getElementById('pgPromptInput');
   const genBtn = document.getElementById('pgGenerateBtn');
   const greedyBtn = document.getElementById('pgGreedyBtn');
+  const copyBtn = document.getElementById('pgCopyBtn');
   const outEl = document.getElementById('pgOutput');
   const d2El = document.getElementById('pgDistinct2');
   const repEl = document.getElementById('pgRepetition');
@@ -477,6 +484,15 @@ function initPlayground() {
 
   genBtn.addEventListener('click', () => runGeneration(null));
   greedyBtn.addEventListener('click', () => runGeneration(0.1));
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(outEl.textContent || '').then(() => {
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = '✓ Copied!';
+        setTimeout(() => (copyBtn.textContent = orig), 1500);
+      });
+    });
+  }
   runGeneration(null);
 }
 
