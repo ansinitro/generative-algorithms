@@ -1,17 +1,17 @@
 # Environments & caches
 .venv*/
 venv/
-__pycache__/
+**/__pycache__/
 *.py[cod]
-MODEL_CACHE/
+**/MODEL_CACHE/
+**/.ipynb_checkpoints/
 
 # Archives & large starter/course bundles
 *.zip
-practical1/_course_check/
-practical1/check_results/
-practical1/results/development_runs/
-practical1/results/final_runs/
+**/_course_check/
+**/check_results/
+**/results/development_runs/
+**/results/final_runs/
 
 # Local / unrelated scratch
 website/
-.ipynb_checkpoints/
