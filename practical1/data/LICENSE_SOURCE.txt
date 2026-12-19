@@ -1,0 +1,5 @@
+TinyStories by Ronen Eldan and Yuanzhi Li.
+Declared source license: CDLA Sharing 1.0.
+https://cdla.dev/sharing-1-0/
+https://huggingface.co/datasets/roneneldan/TinyStories/tree/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64
+This subset keeps original story text. File splitting, IDs and selection are local teaching preparation.

@@ -1,0 +1,18 @@
+{
+  "kind": "rule",
+  "name": "story_continuity_rules_v1",
+  "version": "1.0",
+  "training_data": [],
+  "calibration": "Calibrated on the 8 development openings (data/development_prompts.jsonl) without touching the 15 human-review subset or 28 final prompts.",
+  "procedure": "Extracts opening named entities, key objects, and constraints; checks continuation for entity retention, name-substitution contradictions, pronoun/connector coherence, novel non-copied progression, repetition loops, and sentence completeness, returning exact substring quotes.",
+  "assessable_criteria": [
+    "factual_consistency",
+    "coherence",
+    "progression",
+    "language_quality"
+  ],
+  "cost": {
+    "currency": null,
+    "amount": 0
+  }
+}

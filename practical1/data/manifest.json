@@ -1,0 +1,31 @@
+{
+  "dataset": "roneneldan/TinyStories",
+  "revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+  "license": "CDLA-Sharing-1.0",
+  "license_url": "https://cdla.dev/sharing-1-0/",
+  "selection": "Seeded selection from first 6500/1500 eligible complete source stories; 50\u2013350 whitespace words",
+  "seed": 20261201,
+  "counts": {
+    "train": 4000,
+    "validation": 500,
+    "test": 500
+  },
+  "vocab_size": 4096,
+  "normalized_exact_duplicates_removed": 0,
+  "near_duplicates_audited": false,
+  "test_prefixes_are_known": true,
+  "source_files": [
+    "TinyStories-train.txt",
+    "TinyStories-valid.txt"
+  ],
+  "files": {
+    "train.jsonl": "531bead7e0690d2a55148c98233e4b02d22655e2b24d8b733790aebeac534421",
+    "validation.jsonl": "9ff6052690b8794db05891bd5a1b001279469b31e0cf3a50bee8f69c55df1bda",
+    "test.jsonl": "cf1ee140e6e4a7f39266343ec9666cd7c1c098922d230453c85f7bbd92a7196f",
+    "vocab.json": "235c2b035c8f6f5d77370ddb9f2f21dc215d19e39b554027be2c6987af2000bf",
+    "development_prompts.jsonl": "98d21963ef21e6fd0bd7e873d1f7c09bb351f90e6c77a0722adebf71b8cdb5c3",
+    "evaluation_prompts.jsonl": "c6bff5d0260330034f187fb1032d71bb1b8e83ee30a2ba2f64e89ad74ef0dd93"
+  },
+  "openings_manifest": "openings_manifest.json",
+  "release_version": "2026-12-03"
+}

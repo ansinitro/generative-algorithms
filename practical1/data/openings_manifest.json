@@ -1,0 +1,41 @@
+{
+  "created_date": "2026-12-02",
+  "status": "Prepared and locally executed teaching openings; hosted verification pending",
+  "provenance": "Original English teaching openings drafted in this project with AI assistance. They are not sampled from the TinyStories corpus. No claim of certified absence from all pretraining corpora is made.",
+  "authoring_source": "practicals/text_generation/comparison_draft/build_prompts.py",
+  "development_count": 8,
+  "evaluation_count": 28,
+  "evaluation_groups": {
+    "ordinary": 12,
+    "names": 8,
+    "context": 8
+  },
+  "pair_count": 8,
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "baseline_systems": [
+    "gru",
+    "tinystories",
+    "qwen",
+    "chosen"
+  ],
+  "improved_system_count": 1,
+  "final_request_count": 420,
+  "review_prompt_ids": [
+    "ordinary_00",
+    "ordinary_01",
+    "names_00_original",
+    "names_00_changed",
+    "context_00_short",
+    "context_00_long"
+  ],
+  "review_seed": 17,
+  "review_count": 30,
+  "files": {
+    "development_prompts.jsonl": "98d21963ef21e6fd0bd7e873d1f7c09bb351f90e6c77a0722adebf71b8cdb5c3",
+    "evaluation_prompts.jsonl": "c6bff5d0260330034f187fb1032d71bb1b8e83ee30a2ba2f64e89ad74ef0dd93"
+  }
+}

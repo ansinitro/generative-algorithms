@@ -1,0 +1,6 @@
+system_id,variant,successful,mean_opening_trigram_copy
+chosen,baseline,84,0.001745239127180492
+gru,baseline,84,0.0005709790341509541
+qwen,baseline,84,0.00377991937515747
+tinystories,baseline,84,0.003636878770250774
+tinystories,improved,84,0.00044824578406667964

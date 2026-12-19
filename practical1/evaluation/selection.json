@@ -1,0 +1,16 @@
+{
+  "seed": 17,
+  "automatic_prompt_ids": [
+    "ordinary_00",
+    "ordinary_01",
+    "names_00_original",
+    "names_00_changed",
+    "context_00_short",
+    "context_00_long"
+  ],
+  "human_prompt_ids": [
+    "ordinary_00",
+    "names_00_changed",
+    "context_00_long"
+  ]
+}

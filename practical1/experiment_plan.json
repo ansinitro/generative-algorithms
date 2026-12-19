@@ -1,0 +1,48 @@
+{
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "limits": {
+    "max_words": 80,
+    "max_new_tokens": 256,
+    "timeout_seconds": 30
+  },
+  "improvement": {
+    "system_id": "tinystories",
+    "description": "Multi-candidate continuity and anti-repetition reranking on TinyStories-33M: generates 3 diverse candidates within the 256-token budget (84 tokens each, temperature=0.8, top_p=0.92, repetition_penalty=1.18) and selects the candidate maximizing opening-entity retention, bigram diversity, sentence completion, and minimal opening trigram copying."
+  },
+  "systems": {
+    "gru": {
+      "baseline": {
+        "architecture": "2-layer unidirectional GRU (embed_dim=256, hidden_size=512, vocab=4096)",
+        "decoding": "temperature=0.8, top_k=40, repetition_penalty=1.15, max_new_tokens=96"
+      }
+    },
+    "tinystories": {
+      "baseline": {
+        "decoding": "do_sample=True, temperature=0.8, top_p=0.95, max_new_tokens=96"
+      },
+      "improved": {
+        "decoding": "3-candidate reranking (84 tokens/candidate <= 256 budget), temperature=0.8, top_p=0.92, repetition_penalty=1.18, scored by entity retention + diversity - copy"
+      }
+    },
+    "qwen": {
+      "baseline": {
+        "decoding": "do_sample=True, temperature=0.7, top_p=0.9, repetition_penalty=1.08, max_new_tokens=36"
+      }
+    },
+    "chosen": {
+      "baseline": {
+        "model": "HuggingFaceTB/SmolLM2-360M",
+        "decoding": "do_sample=True, temperature=0.7, top_p=0.9, max_new_tokens=96"
+      }
+    }
+  },
+  "evaluation_procedure": {
+    "automatic_evaluator": "Rule-and-linguistic-feature evaluator (story_continuity_rules_v1) scoring factual_consistency, coherence, progression, and language_quality with exact substring evidence",
+    "human_subset_size": 15,
+    "automatic_subset_size": 30
+  }
+}

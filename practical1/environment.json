@@ -1,0 +1,15 @@
+{
+  "python": "3.11.15",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "cpu_threads_inference": 4,
+  "training_device": "NVIDIA GeForce RTX 3070 (GRU training only; all evaluation on CPU)",
+  "packages": {
+    "torch": "2.5.1",
+    "transformers": "4.57.3",
+    "numpy": "2.1.2",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.22.2",
+    "huggingface_hub": "0.36.2",
+    "llama_cpp_python": "0.3.38"
+  }
+}
