@@ -1,12 +1,14 @@
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[margin=2.2cm]{geometry}
+\usepackage[margin=2.0cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
 \usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{enumitem}
@@ -25,19 +27,20 @@
 \cfoot{\small \thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
-\setlength{\parskip}{0.45em}
+\setlength{\parskip}{0.42em}
 \setlength{\parindent}{0pt}
-\setlist[itemize]{leftmargin=1.3em, itemsep=0.25em, topsep=0.2em}
+\emergencystretch=2em
+\setlist[itemize]{leftmargin=1.3em, itemsep=0.22em, topsep=0.18em}
 
 \begin{document}
 
 \begin{center}
-  {\LARGE \textbf{Practical 1: Choosing and Evaluating a Story Continuation System}}\\[0.5em]
+  {\LARGE \textbf{Practical 1: Choosing and Evaluating a Story Continuation System}}\\[0.45em]
   {\large Angsar Shaumen}\\[0.2em]
   {\small Astana IT University $\cdot$ Generative Algorithms (Week 1) $\cdot$ December 2026}
 \end{center}
 \hrule
-\vspace{0.8em}
+\vspace{0.7em}
 
 \section{System Design and Training Decisions}
 
@@ -48,7 +51,7 @@ A writing studio requires short English scene continuations under a 4-thread off
   \[
     \mathrm{NLL} = -\frac{1}{N_{\mathrm{tok}}} \sum_{t=1}^{N_{\mathrm{tok}}} \log P_\theta(y_t \mid y_{<t}),
   \]
-  evaluated in independent 96-token windows, reached \textbf{2.9052} on validation ($84{,}975$ target tokens) and \textbf{2.9125} on test ($87{,}427$ target tokens). Decoding uses temperature $T=0.8$, top-$k=40$, repetition penalty $1.15$, and \texttt{max\_new\_tokens}=96.
+  evaluated in independent 96-token windows, reached \textbf{2.9052} on validation ($84{,}975$ target tokens) and \textbf{2.9125} on test ($87{,}427$ target tokens), as shown in Figure~\ref{fig:gru_nll}. Decoding uses temperature $T=0.8$, top-$k=40$, repetition penalty $1.15$, and \texttt{max\_new\_tokens}=96.
   \item \textbf{\texttt{tinystories} (baseline):} Released \texttt{roneneldan/TinyStories-33M} ($68.5\text{M}$ parameters) with $T=0.8$, top-$p=0.95$, repetition penalty $1.05$, and \texttt{max\_new\_tokens}=96.
   \item \textbf{\texttt{qwen} (baseline):} Released \texttt{Qwen/Qwen3-0.6B} ($596.0\text{M}$ parameters). Because \texttt{float32} CPU inference runs at $\approx 1.7\text{ tokens/s}$, \texttt{max\_new\_tokens}=96 timed out ($>30\text{ s}$) during development; we set \texttt{max\_new\_tokens}=36 ($T=0.7$, top-$p=0.9$, repetition penalty $1.08$) to satisfy the $30\text{ s}$ latency cap.
   \item \textbf{\texttt{chosen} (baseline):} Released \texttt{HuggingFaceTB/SmolLM2-360M} ($361.8\text{M}$ parameters, pinned \texttt{safetensors}), chosen to bridge the capacity gap between 33M and 0.6B within CPU memory and latency budgets ($T=0.7$, top-$p=0.9$, repetition penalty $1.08$, \texttt{max\_new\_tokens}=96).
@@ -59,13 +62,20 @@ A writing studio requires short English scene continuations under a 4-thread off
   where $\mathrm{Ent}(x,y)$ is opening entity retention, $\mathrm{Div}_2(y) = |\mathcal{B}(y)| / |B(y)|$ is bigram diversity, $\mathrm{Copy}_3(x,y)$ is opening trigram copy fraction, and $\mathbb{I}_{\mathrm{EOS}}(y)$ rewards clean sentence termination.
 \end{itemize}
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\linewidth]{figures/fig_training_nll.png}
+  \caption{Training and validation token-weighted NLL for \texttt{StoryGRU} over 12 epochs (1,512 steps).}
+  \label{fig:gru_nll}
+\end{figure}
+
 \section{Quantitative Comparison (420 Requests)}
 
 All five systems completed $84/84$ final requests (28 openings $\times$ 3 seeds: $17, 29, 43$) with zero timeouts, context overflows, or memory errors, and $100\%$ same-worker deterministic repeatability (\texttt{results/reproduction.jsonl}). Latency percentiles use nearest-rank $L_p = t_{\lceil p \cdot n \rceil}$.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
-\small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
 \textbf{System / Variant} & \textbf{Words} & \textbf{Med / P90 (s)} & \textbf{Load (s)} & \textbf{RSS (MiB)} & \textbf{Distinct-2} & \textbf{Rep.\ Bi.} & \textbf{Tri.\ Copy} \\
@@ -76,25 +86,33 @@ All five systems completed $84/84$ final requests (28 openings $\times$ 3 seeds:
 \texttt{chosen} (\texttt{SmolLM2-360M}) & 71.0 & 21.38 / 23.21 & 1.42 & 2585.9 & 0.705 & 0.0257 & 0.00175 \\
 \texttt{qwen} (\texttt{Qwen3-0.6B}) & 29.9 & 12.90 / 15.39 & 2.25 & 4855.3 & 0.681 & 0.0368 & 0.00378 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \caption{Saved 420-request CPU performance and lexical diversity metrics across all 28 final openings.}
 \end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{figures/fig_systems_tradeoff.png}
+  \caption{Left: Median and P90 CPU latency against the 30\,s limit. Right: Pooled \texttt{Distinct-2} versus mean repeated-bigram rate.}
+  \label{fig:tradeoff}
+\end{figure}
 
 \textbf{Interpretation:}
 \begin{itemize}
   \item \textbf{Speed vs.\ coherence:} \texttt{gru} is fastest ($0.33\text{ s}$, $454.6\text{ MiB}$) but has the lowest bigram diversity ($0.544$) and frequently drifts into unrelated TinyStories tropes---for example, \texttt{(ordinary\_00, gru, baseline, 17)} introduces an owl, a mouse, and ``Dad in the bowl'' after a missing key.
-  \item \textbf{Reranking gains:} Relative to \texttt{tinystories/baseline}, \texttt{tinystories/improved} reduces repeated bigrams by \textbf{6.3$\times$} ($0.0319 \to 0.0051$), cuts opening trigram copying by \textbf{8.1$\times$} ($0.00364 \to 0.00045$), and raises \texttt{distinct\_2} to \textbf{0.787} ($0.910$ on \texttt{context}, $0.870$ on \texttt{names}) at $10.31\text{ s}$ p90 latency.
+  \item \textbf{Reranking gains:} Relative to \texttt{tinystories/baseline}, \texttt{tinystories/improved} reduces repeated bigrams by \textbf{6.3$\times$} ($0.0319 \to 0.0051$), cuts opening trigram copying by \textbf{8.1$\times$} ($0.00364 \to 0.00045$), and raises \texttt{distinct\_2} to \textbf{0.787} ($0.910$ on \texttt{context}, $0.870$ on \texttt{names}) at $10.31\text{ s}$ p90 latency (Figure~\ref{fig:tradeoff}).
   \item \textbf{Base-model format drift (\texttt{Qwen3-0.6B}):} \texttt{qwen} consumes $4855.3\text{ MiB}$ RSS and often breaks narrative framing into multiple-choice quiz prompts, e.g., \texttt{(names\_00\_changed, qwen, baseline, 17)} outputs \textit{``What is the correct answer? A) A B) B...''} and \texttt{(ordinary\_00, qwen, baseline, 17)} outputs \textit{``Options: A)...''}.
-  \item \textbf{Ground-truth continuity (\texttt{SmolLM2-360M}):} \texttt{chosen} produces the most grounded continuations ($71.0$ mean words, $2585.9\text{ MiB}$ RSS), preserving unusual names such as \texttt{Zavri} in \texttt{(names\_00\_changed, chosen, baseline, 17)}, natural sibling dialogue in \texttt{(ordinary\_00, chosen, baseline, 17)}, and avoiding the key-unlocking contradiction in \texttt{(context\_00\_long, chosen, baseline, 17)} by having Iris knock on the locked door.
+  \item \textbf{Grounded continuity (\texttt{SmolLM2-360M}):} \texttt{chosen} produces the most grounded continuations ($71.0$ mean words, $2585.9\text{ MiB}$ RSS), preserving unusual names such as \texttt{Zavri} in \texttt{(names\_00\_changed, chosen, baseline, 17)}, natural sibling dialogue in \texttt{(ordinary\_00, chosen, baseline, 17)}, and avoiding the key-unlocking contradiction in \texttt{(context\_00\_long, chosen, baseline, 17)} by having Iris knock on the locked door.
 \end{itemize}
 
 \section{Quality Evaluation and Validation}
 
 We implemented a deterministic linguistic-and-continuity evaluator (\texttt{story\_continuity\_rules\_v1}) scoring \texttt{factual\_consistency}, \texttt{coherence}, \texttt{progression}, and \texttt{language\_quality} on $\{0,1,2\}$ with exact substring evidence. It extracts opening character names and physical/possession constraints (e.g., \textit{``did not keep a copy''}, \textit{``ankle was injured''}, \textit{``bridge was closed''}), detects name-substitution drift, flags meta/quiz leakage, and computes trigram copying and bigram repetition.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
-\small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}lll@{}}
 \toprule
 \textbf{Check ID} & \textbf{Perturbation} & \textbf{Observed Score Shift (FC / Coh / Prog / LQ)} \\
@@ -103,11 +121,19 @@ We implemented a deterministic linguistic-and-continuity evaluator (\texttt{stor
 \texttt{ctrl\_constraint\_contradiction} & Injured \texttt{Jon} climbs the ladder & $2/2/2/2 \to 0/1/2/2$ \\
 \texttt{ctrl\_repetition\_loop} & 7$\times$ repeated clause loop & $2/2/2/2 \to 2/1/1/0$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \caption{Controlled perturbation checks (\texttt{evaluation\_checks.jsonl}).}
 \end{table}
 
-Comparing the 15 human-rated outputs (\texttt{results/human\_review.jsonl}) against the 30 automatic evaluations (\texttt{results/quality\_summary.csv}; $60$ paired criterion ratings, $26/60 = 43.3\%$ exact agreement):
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\linewidth]{figures/fig_quality_agreement.png}
+  \caption{Human versus automatic evaluator mean scores across the 15 paired outputs.}
+  \label{fig:quality}
+\end{figure}
+
+Comparing the 15 human-rated outputs (\texttt{results/human\_review.jsonl}) against the 30 automatic evaluations (\texttt{results/quality\_summary.csv}; $60$ paired criterion ratings, $26/60 = 43.3\%$ exact agreement, Figure~\ref{fig:quality}):
 \begin{itemize}
   \item \textbf{Where it succeeds:} Exact agreement reaches $1.00$ on \texttt{chosen} (\texttt{progression}, \texttt{language\_quality}) and \texttt{tinystories/improved} (\texttt{language\_quality}), and $0.67$ on \texttt{tinystories/baseline} (\texttt{coherence}, \texttt{progression}, \texttt{language\_quality}) and \texttt{gru} (\texttt{factual\_consistency}), running in $<1\text{ ms}$ per text ($375.6\text{ MiB}$ RSS).
   \item \textbf{Where it fails:} The rule evaluator is too lenient on off-topic semantic drift when prose is fluent and names are not explicitly swapped. For example, \texttt{(ordinary\_00, tinystories, improved, 17)} switches from a missing key to saving bananas (\texttt{human FC=0}, \texttt{auto=2}), and \texttt{(names\_00\_changed, qwen, baseline, 17)} receives \texttt{auto progression=2} despite quiz formatting.
@@ -115,6 +141,21 @@ Comparing the 15 human-rated outputs (\texttt{results/human\_review.jsonl}) agai
 \end{itemize}
 
 \section{Recommendations}
+
+\begin{table}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Audience} & \textbf{Recommended System} & \textbf{Primary Strengths} & \textbf{Key Caveat} \\
+\midrule
+Editors & \texttt{chosen} (\texttt{SmolLM2-360M}) & Best entity/constraint continuity; fluent dialogue & Higher CPU latency ($21.38\text{ s}$ median) \\
+Writers & \texttt{tinystories/improved} & Highest \texttt{Distinct-2} ($0.787$); lowest repetition ($0.0051$); $7.19\text{ s}$ & Must verify long-range constraints \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Summary of audience recommendations under 4-thread CPU deployment.}
+\end{table}
 
 \begin{itemize}
   \item \textbf{For Editors (continuity and minimal corrective work):} Recommend \textbf{\texttt{chosen} (\texttt{HuggingFaceTB/SmolLM2-360M})}. It best preserves character identities (\texttt{Zavri}, \texttt{Ben}, \texttt{Leah}), scene constraints (\texttt{context\_00\_long}), and natural dialogue while fitting within CPU limits ($21.38\text{ s}$ median latency, $2.53\text{ GiB}$ RSS).
