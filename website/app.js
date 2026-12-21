@@ -112,6 +112,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initPlayground();
   initSoftmaxVisualizer();
   initDefenseStation();
+  initAudioControls();
 });
 
 // ─── 3. SUBTAB NAVIGATION & MOBILE DRAWER ─────────────────────────────────────
@@ -575,4 +576,20 @@ function initDefenseStation() {
       <p class="card-p" style="margin-bottom: 0;">${item.a}</p>
     </div>
   `).join('');
+}
+
+// ─── 9. AUDIO WALKTHROUGH CONTROLS ────────────────────────────────────────────
+function initAudioControls() {
+  const audio = document.getElementById('p1WalkthroughAudio');
+  const speedWrap = document.getElementById('p1SpeedBtns');
+  if (!audio || !speedWrap) return;
+
+  speedWrap.addEventListener('click', (e) => {
+    const btn = e.target.closest('.ga-speed-btn');
+    if (!btn) return;
+    const rate = parseFloat(btn.getAttribute('data-speed')) || 1;
+    audio.playbackRate = rate;
+    speedWrap.querySelectorAll('.ga-speed-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
 }

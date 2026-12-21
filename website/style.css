@@ -4523,3 +4523,139 @@ select:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   Week 1 Deliverables — Audio Player, Figures Gallery & PDF Report Viewer
+   ========================================================================== */
+.ga-deliverable-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
+.ga-audio-card {
+  background: linear-gradient(145deg, rgba(16, 23, 48, 0.9), rgba(13, 18, 38, 0.95));
+  border: 1px solid rgba(0, 242, 254, 0.28);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.ga-audio-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ga-audio-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ga-audio-player {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  margin: 0.5rem 0 0.85rem;
+}
+
+.ga-speed-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ga-speed-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  cursor: pointer;
+  transition: var(--trans-fast);
+}
+
+.ga-speed-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--cyan);
+}
+
+.ga-speed-btn.active {
+  background: rgba(0, 242, 254, 0.16);
+  color: var(--cyan);
+  border-color: rgba(0, 242, 254, 0.5);
+}
+
+.ga-figure-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.ga-figure-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: transform var(--trans-fast), border-color var(--trans-fast);
+}
+
+.ga-figure-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-glow);
+}
+
+.ga-figure-img-wrap {
+  display: block;
+  background: #ffffff;
+  padding: 0.65rem;
+}
+
+.ga-figure-img-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 4px;
+}
+
+.ga-figure-caption {
+  padding: 0.9rem 1rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.ga-figure-caption strong {
+  color: var(--text-primary);
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.ga-pdf-frame {
+  width: 100%;
+  height: 760px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: #0d1226;
+  margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+  .ga-pdf-frame {
+    height: 480px;
+  }
+}

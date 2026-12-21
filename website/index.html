@@ -91,6 +91,9 @@
 
       <!-- Action Utilities -->
       <div class="header-actions">
+        <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" target="_blank" class="btn btn-sm btn-glass" title="Open Practical 1 PDF Report">
+          <span>📄 PDF</span>
+        </a>
         <a href="cheatsheet.html" target="_blank" class="btn btn-sm btn-glass" title="Open Formula Cheatsheet">
           <span>⚡ Cheatsheet</span>
         </a>
@@ -287,6 +290,9 @@
           <span class="view-tag w1">LAB 01 • STATISTICAL GENERATORS</span>
           <h1 class="view-title">Meet the Generator: Grammars to N-Grams</h1>
           <p class="view-subtitle">Corpus: Teacher-supplied Tiny Shakespeare (`input.txt`, 1,115,394 bytes, 40,000 lines, UTF-8).</p>
+          <div class="ga-deliverable-bar">
+            <a href="assets/notebooks/GA_Lab1_Meet_the_Generator_COMPLETED.ipynb" download class="btn btn-sm btn-primary">📓 Download Completed Notebook (.ipynb, 76 KB)</a>
+          </div>
         </div>
       </div>
 
@@ -483,6 +489,11 @@
           <span class="view-tag w8">PRACTICAL 01 • NEURAL &amp; LLM STORY SYSTEMS</span>
           <h1 class="view-title">Choosing &amp; Evaluating a Story Continuation System</h1>
           <p class="view-subtitle">5 Systems • 420 Final CPU Requests (28 Openings × 3 Seeds) • Deterministic Rule Evaluator + Human Audit</p>
+          <div class="ga-deliverable-bar">
+            <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" target="_blank" class="btn btn-sm btn-primary">📄 Open PDF Report (582 KB)</a>
+            <a href="#/practical1/media" class="btn btn-sm btn-glass" style="border-color: rgba(0, 242, 254, 0.45); color: var(--cyan);">🎧 Russian Audio Walkthrough (24:21)</a>
+            <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" download class="btn btn-sm btn-glass">⬇ Download PDF</a>
+          </div>
         </div>
       </div>
 
@@ -492,6 +503,7 @@
         <button class="subtab-btn" data-target="p1-evaluator">3. Evaluator &amp; Validation</button>
         <button class="subtab-btn" data-target="p1-explorer">4. Qualitative Story Explorer</button>
         <button class="subtab-btn" data-target="p1-recommendations">5. Recommendations</button>
+        <button class="subtab-btn" data-target="p1-media">6. Report, Figures &amp; Audio</button>
       </div>
 
       <!-- P1 Tab 1: Benchmark -->
@@ -681,6 +693,91 @@
               Achieves the highest lexical diversity (<code>distinct_2 = 0.787</code>), lowest repetition (<code>0.0051</code>), and lowest copying (<code>0.00045</code>) at 7.19s median latency and 891.6 MiB RSS — ideal for fast creative branching, with human verification of long-range constraints.
             </p>
           </div>
+        </div>
+      </div>
+
+      <!-- P1 Tab 6: Report, Figures & Audio Walkthrough -->
+      <div class="subtab-content" id="p1-media">
+        <!-- Russian Audio Walkthrough -->
+        <div class="ga-audio-card">
+          <div class="ga-audio-header">
+            <div>
+              <span class="view-tag w1" style="margin-bottom: 0.4rem;">🎧 AUDIO WALKTHROUGH (RUSSIAN)</span>
+              <h3 style="margin: 0.15rem 0; font-family: var(--font-heading); font-size: 1.3rem;">Как запустить генератор историй на процессоре</h3>
+              <div class="ga-audio-meta">
+                <span>Duration: 24:21</span>
+                <span>•</span>
+                <span>Format: AAC (.m4a)</span>
+                <span>•</span>
+                <span>Size: 17.8 MB</span>
+              </div>
+            </div>
+            <a href="assets/media/practical1_walkthrough_ru.m4a" download="practical1_walkthrough_ru.m4a" class="btn btn-sm btn-glass">⬇ Download Audio</a>
+          </div>
+          <audio id="p1WalkthroughAudio" class="ga-audio-player" controls preload="metadata" src="assets/media/practical1_walkthrough_ru.m4a" aria-label="Practical 1 Russian audio walkthrough: How to run a story generator on CPU">
+            Your browser does not support HTML5 audio. <a href="assets/media/practical1_walkthrough_ru.m4a">Download the audio walkthrough (.m4a)</a>.
+          </audio>
+          <div class="ga-speed-btns" id="p1SpeedBtns">
+            <span style="font-size: 0.78rem; color: var(--text-muted); margin-right: 0.25rem;">Playback speed:</span>
+            <button type="button" class="ga-speed-btn active" data-speed="1">1×</button>
+            <button type="button" class="ga-speed-btn" data-speed="1.25">1.25×</button>
+            <button type="button" class="ga-speed-btn" data-speed="1.5">1.5×</button>
+            <button type="button" class="ga-speed-btn" data-speed="2">2×</button>
+          </div>
+        </div>
+
+        <!-- Publication Figures Gallery -->
+        <div class="glass-card" style="margin-bottom: 1.5rem;">
+          <h3>Publication Figures from Practical 1 Report</h3>
+          <p class="card-p">Click any figure to open the full-resolution PNG in a new tab.</p>
+          <div class="ga-figure-grid">
+            <figure class="ga-figure-card">
+              <a class="ga-figure-img-wrap" href="assets/figures/fig_training_nll.png" target="_blank" title="Open full-resolution StoryGRU NLL figure">
+                <img src="assets/figures/fig_training_nll.png" alt="StoryGRU training and validation NLL loss curve reaching best val NLL 2.9052 and test NLL 2.9125" loading="lazy" />
+              </a>
+              <figcaption class="ga-figure-caption">
+                <strong>Figure 1 — StoryGRU Training &amp; Validation Loss</strong>
+                2-layer unidirectional GRU trained on 4,000 TinyStories. Best validation NLL: <code>2.9052</code>; held-out test NLL: <code>2.9125</code>.
+              </figcaption>
+            </figure>
+
+            <figure class="ga-figure-card">
+              <a class="ga-figure-img-wrap" href="assets/figures/fig_systems_tradeoff.png" target="_blank" title="Open full-resolution systems tradeoff figure">
+                <img src="assets/figures/fig_systems_tradeoff.png" alt="Two-panel plot comparing CPU request latency against 30s limit and Distinct-2 vs repeated bigrams across all 5 systems" loading="lazy" />
+              </a>
+              <figcaption class="ga-figure-caption">
+                <strong>Figure 2 — Latency &amp; Diversity Trade-Off (420 Requests)</strong>
+                All 5 systems stay below the 30 s CPU cap. <code>tinystories/improved</code> peaks at Distinct-2 <code>0.787</code> with <code>0.51%</code> repeated bigrams.
+              </figcaption>
+            </figure>
+
+            <figure class="ga-figure-card">
+              <a class="ga-figure-img-wrap" href="assets/figures/fig_quality_agreement.png" target="_blank" title="Open full-resolution human vs automatic agreement figure">
+                <img src="assets/figures/fig_quality_agreement.png" alt="Bar chart comparing human ratings and automatic rule evaluator scores on 15 paired outputs across 5 systems" loading="lazy" />
+              </a>
+              <figcaption class="ga-figure-caption">
+                <strong>Figure 3 — Human vs. Automatic Evaluator Mean Scores</strong>
+                On 15 paired outputs, automatic rules overestimate <code>qwen</code> and <code>gru</code> relative to human reading, while SmolLM2-360M leads human ratings.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Embedded PDF Report Viewer -->
+        <div class="glass-card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+            <div>
+              <h3 style="margin-bottom: 0.25rem;">Official Practical 1 Report (PDF)</h3>
+              <p class="card-p" style="margin-bottom: 0;">LaTeX-compiled academic report with full methodology, tables, and references (582 KB).</p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" target="_blank" class="btn btn-sm btn-primary">↗ Open Fullscreen</a>
+              <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" download class="btn btn-sm btn-glass">⬇ Download PDF</a>
+            </div>
+          </div>
+          <iframe class="ga-pdf-frame" src="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" title="Practical 1 Official PDF Report — Angsar Shaumen">
+            Your browser cannot embed PDFs. <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" target="_blank">Open Practical 1 PDF Report</a>.
+          </iframe>
         </div>
       </div>
     </div>
