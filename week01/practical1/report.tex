@@ -4,6 +4,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
+\usepackage{microtype}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{array}
@@ -135,7 +136,7 @@ We implemented a deterministic linguistic-and-continuity evaluator (\texttt{stor
 
 Comparing the 15 human-rated outputs (\texttt{results/human\_review.jsonl}) against the 30 automatic evaluations (\texttt{results/quality\_summary.csv}; $60$ paired criterion ratings, $26/60 = 43.3\%$ exact agreement, Figure~\ref{fig:quality}):
 \begin{itemize}
-  \item \textbf{Where it succeeds:} Exact agreement reaches $1.00$ on \texttt{chosen} (\texttt{progression}, \texttt{language\_quality}) and \texttt{tinystories/improved} (\texttt{language\_quality}), and $0.67$ on \texttt{tinystories/baseline} (\texttt{coherence}, \texttt{progression}, \texttt{language\_quality}) and \texttt{gru} (\texttt{factual\_consistency}), running in $<1\text{ ms}$ per text ($375.6\text{ MiB}$ RSS).
+  \item \textbf{Where it succeeds:} Exact agreement reaches $1.00$ on \texttt{chosen} (\texttt{progression}, \texttt{language\_quality}) and \texttt{tinystories/\allowbreak improved} (\texttt{language\_quality}), and $0.67$ on \texttt{tinystories/baseline} (\texttt{coherence}, \texttt{progression}, \texttt{language\_quality}) and \texttt{gru} (\texttt{factual\_consistency}), running in $<1\text{ ms}$ per text ($375.6\text{ MiB}$ RSS).
   \item \textbf{Where it fails:} The rule evaluator is too lenient on off-topic semantic drift when prose is fluent and names are not explicitly swapped. For example, \texttt{(ordinary\_00, tinystories, improved, 17)} switches from a missing key to saving bananas (\texttt{human FC=0}, \texttt{auto=2}), and \texttt{(names\_00\_changed, qwen, baseline, 17)} receives \texttt{auto progression=2} despite quiz formatting.
   \item \textbf{Codabench live execution \& Prometheus baseline:} All $24/24$ student checks passed on Codabench (all 5 systems $3/3$ repeatable; evaluator $11/11$ valid in $2.32\text{ s}$). The course \texttt{Prometheus-7B-v2.0} baseline ($7664.5\text{ MiB}$ RSS) scored $19/26$ requests before hitting its $1{,}200\text{ s}$ batch cap at $1{,}200.4\text{ s}$ (\texttt{BASELINE\_ERROR}), illustrating why a 7B GGUF judge is operationally fragile on 4-thread CPU compared with lightweight evaluators.
 \end{itemize}
@@ -158,8 +159,8 @@ Writers & \texttt{tinystories/improved} & Highest \texttt{Distinct-2} ($0.787$);
 \end{table}
 
 \begin{itemize}
-  \item \textbf{For Editors (continuity and minimal corrective work):} Recommend \textbf{\texttt{chosen} (\texttt{HuggingFaceTB/SmolLM2-360M})}. It best preserves character identities (\texttt{Zavri}, \texttt{Ben}, \texttt{Leah}), scene constraints (\texttt{context\_00\_long}), and natural dialogue while fitting within CPU limits ($21.38\text{ s}$ median latency, $2.53\text{ GiB}$ RSS).
-  \item \textbf{For Writers (useful alternative ideas and fast iteration):} Recommend \textbf{\texttt{tinystories/improved}}. It achieves the highest lexical diversity ($\mathrm{Distinct\text{-}2} = 0.787$), lowest repetition ($0.0051$), and lowest opening copying ($0.00045$) at $7.19\text{ s}$ median latency and $891.6\text{ MiB}$ RSS, though writers should still review long-range constraints.
+  \item \textbf{For Editors (continuity and minimal corrective work):} Recommend \textbf{\texttt{chosen} (\texttt{HuggingFaceTB/\allowbreak SmolLM2-360M})}. It best preserves character identities (\texttt{Zavri}, \texttt{Ben}, \texttt{Leah}), scene constraints (\texttt{context\_00\_long}), and natural dialogue while fitting within CPU limits ($21.38\text{ s}$ median latency, $2.53\text{ GiB}$ RSS).
+  \item \textbf{For Writers (useful alternative ideas and fast iteration):} Recommend \textbf{\texttt{tinystories/\allowbreak improved}}. It achieves the highest lexical diversity ($\mathrm{Distinct\text{-}2} = 0.787$), lowest repetition ($0.0051$), and lowest opening copying ($0.00045$) at $7.19\text{ s}$ median latency and $891.6\text{ MiB}$ RSS, though writers should still review long-range constraints.
   \item \textbf{Evaluation Support:} Quantitative diversity/copy metrics and controlled checks validate \texttt{tinystories/improved}'s diversity gains and catch explicit name, constraint, and loop failures, but human reading remains essential to detect subtle off-topic plot drift.
 \end{itemize}
 
