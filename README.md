@@ -11,6 +11,8 @@ Each week has its own folder (`week01/`, `week02/`, …), with one subfolder per
 .
 ├── README.md
 ├── .gitignore
+├── .agents/skills/latex-academic-report/SKILL.md
+├── website/                                        # Portfolio & interactive study site
 └── week01/
     ├── lab1_meet_the_generator/
     │   ├── GA_Lab1_Meet_the_Generator.ipynb
@@ -19,20 +21,12 @@ Each week has its own folder (`week01/`, `week02/`, …), with one subfolder per
     │   └── input.txt
     └── practical1/
         ├── README.md
-        ├── report.md
-        ├── assignment.md
-        ├── specification.md
-        ├── train.py
-        ├── solution.py
-        ├── evaluator_solution.py
-        ├── gru_config.json
-        ├── experiment_plan.json
-        ├── model_registry.json
-        ├── artifacts/
-        ├── data/
-        ├── evaluation/
-        ├── evaluation_checks.jsonl
-        └── results/
+        ├── Practical1_Walkthrough.ipynb            # Single-file defense notebook
+        ├── report.pdf                              # Compiled PDF report for LMS
+        ├── DEFENSE_GUIDE.md                        # Oral Q&A & formula cheat sheet
+        ├── report_src/                             # LaTeX source & 300-DPI figures
+        ├── media/                                  # Audio walkthrough (.m4a)
+        └── submission/                             # Codabench submission root
 ```
 
 ## Weekly Index

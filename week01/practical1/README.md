@@ -1,16 +1,32 @@
 # Practical 1 — Choosing and Evaluating a Story Continuation System
 
-**Author:** Angsar Shaumen
+**Author:** Angsar Shaumen  
+**Course:** Generative Algorithms (Week 1)
 
-## Overview
-This submission compares four baseline story-continuation systems (`gru`, `tinystories`, `qwen`, `chosen` = `HuggingFaceTB/SmolLM2-360M`) plus one substantive modification (`tinystories/improved`: 3-candidate continuity and anti-repetition reranking within the 256-token budget), alongside a deterministic linguistic-and-continuity evaluator (`story_continuity_rules_v1`).
+## Clean Directory Structure
 
-## Key Files
-- `train.py`, `gru_config.json`, `artifacts/model.pt`, `artifacts/vocab.json`: 2-layer unidirectional GRU trained on the 4,000-story TinyStories split (val NLL `2.9052`, test NLL `2.9125`).
-- `solution.py`: CPU offline inference wrappers for all 5 systems.
-- `evaluator_solution.py`, `evaluation/evaluator_profile.json`, `evaluation_checks.jsonl`: Automatic evaluator and controlled perturbation checks.
-- `results/`: Saved development (`development.jsonl`), final 420-request experiment (`requests.jsonl`, `loading.csv`, `reproduction.jsonl`, `metrics.csv`, `copy_metrics.csv`), human review (`human_review.jsonl`), automatic review (`automatic_review.jsonl`, `evaluator_trace.jsonl`), and agreement summary (`quality_summary.csv`).
-- `report.md`: Analysis, evaluator validation, and audience recommendations.
+```text
+practical1/
+├── README.md                      # You are here
+├── Practical1_Walkthrough.ipynb   # Single-file interactive defense walkthrough (executed)
+├── report.pdf                     # Final PDF report for LMS submission
+├── DEFENSE_GUIDE.md               # Oral defense Q&A & formula cheat sheet
+├── report_src/                    # LaTeX source & 300-DPI figures
+│   ├── report.tex
+│   └── figures/
+├── media/                         # Russian CPU walkthrough audio (.m4a)
+└── submission/                    # Exact Codabench submission root (24/24 student checks PASS)
+    ├── train.py                   # 2-layer unidirectional GRU training
+    ├── solution.py                # CPU inference for all 5 systems + improved reranking
+    ├── evaluator_solution.py      # Rule-based continuity & quality evaluator
+    ├── artifacts/                 # Trained model.pt (22.54 MiB) & vocab.json
+    ├── data/                      # TinyStories subset & 28 final openings
+    ├── evaluation/                # Rubric, selection, evaluator profile
+    ├── results/                   # Saved 420-request metrics, reviews & summaries
+    └── ...                        # Course runner & checker scripts
+```
 
-## AI Assistance Disclosure
-AI assistance (Antigravity / Gemini) was used to help implement the training/inference boilerplate (`train.py`, `solution.py`, `evaluator_solution.py`), run the offline experiment pipeline, and format tables and documentation. All experiments were executed locally, and all 15 human-review ratings and report conclusions were verified against the actual generated outputs and `check_submission.py` logs.
+## Quick Links
+- **Open for oral defense:** [Practical1_Walkthrough.ipynb](Practical1_Walkthrough.ipynb) & [DEFENSE_GUIDE.md](DEFENSE_GUIDE.md)
+- **Upload to LMS:** [report.pdf](report.pdf)
+- **Codabench ZIP source:** `submission/`
