@@ -57,17 +57,21 @@
 // ─── 2. SPA ROUTER ────────────────────────────────────────────────────────────
 const ROUTES = ['overview', 'lab1', 'practical1', 'playground', 'defense', 'roadmap'];
 
-function renderMath() {
-  if (window.renderMathInElement) {
-    renderMathInElement(document.body, {
+function renderMath(target) {
+  const el = target || document.body;
+  if (window.renderMathInElement && el) {
+    renderMathInElement(el, {
       delimiters: [
         { left: '$$', right: '$$', display: true },
         { left: '$', right: '$', display: false }
       ],
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option'],
       throwOnError: false
     });
   }
 }
+
+window.addEventListener('load', () => renderMath());
 
 function handleRoute() {
   const parts = window.location.hash.replace('#/', '').split('/');
@@ -839,8 +843,13 @@ function initCodeSnippets() {
   });
 
   bindAccordionControls(wrap, 'codeExpandAll', 'codeCollapseAll');
+  wrap.querySelectorAll('details').forEach(d => {
+    d.addEventListener('toggle', () => {
+      if (d.open) renderMath(d);
+    });
+  });
   if (window.Prism) Prism.highlightAllUnder(wrap);
-  renderMath();
+  renderMath(wrap);
 }
 
 // ─── 9. AUDIO WALKTHROUGH CONTROLS ────────────────────────────────────────────

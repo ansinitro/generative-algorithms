@@ -4836,3 +4836,16 @@ select:focus-visible {
   color: var(--text-primary);
   margin-bottom: 0.25rem;
 }
+
+/* KaTeX crisp rendering & overflow protection */
+.katex {
+  color: var(--text-primary);
+  font-size: 1.02em;
+}
+
+.math-block .katex-display {
+  margin: 0.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}

@@ -81,7 +81,7 @@ const GA_TOPICS = [
     toyExample: 'If the model assigns P = 0.25 to the true next word, NLL = -ln(0.25) = 1.386 nats, and Perplexity = exp(1.386) = 4.0 (equivalent to guessing among 4 words). In Practical 1, our 2-layer GRU achieved validation NLL = 2.9052 (PPL ≈ 18.27) and test NLL = 2.9125.',
     formula: '\\mathcal{L}_{\\text{NLL}} = -\\frac{1}{N} \\sum_{t=1}^{N} \\log P_\\theta(x_t \\mid x_{<t}), \\quad \\text{PPL} = \\exp(\\mathcal{L}_{\\text{NLL}})',
     variables: [
-      ['P_\\theta(x_t \\mid x_{<t})', 'Probability assigned by model \\theta to the true token x_t'],
+      ['P_\\theta(x_t \\mid x_{<t})', 'Probability assigned by model $\\theta$ to the true token $x_t$'],
       ['N', 'Total target tokens evaluated (84,975 val tokens / 87,427 test tokens in Practical 1)'],
       ['\\text{PPL}', 'Effective vocabulary branching factor (lower is better)']
     ],
@@ -99,7 +99,7 @@ const GA_TOPICS = [
     formula: 'z_t = \\sigma(W_z x_t + U_z h_{t-1}), \\quad r_t = \\sigma(W_r x_t + U_r h_{t-1}), \\quad h_t = (1 - z_t) \\odot h_{t-1} + z_t \\odot \\tilde{h}_t',
     variables: [
       ['z_t \\in (0,1)^d', 'Update gate: 1 means overwrite with new candidate, 0 means keep old h_{t-1}'],
-      ['r_t \\in (0,1)^d', 'Reset gate: controls how much of h_{t-1} enters candidate \\tilde{h}_t'],
+      ['r_t \\in (0,1)^d', 'Reset gate: controls how much of $h_{t-1}$ enters candidate $\\tilde{h}_t$'],
       ['\\odot', 'Element-wise (Hadamard) multiplication']
     ],
     trap: 'Common Trap: GRUs process tokens sequentially (t=1, 2, 3...) and compress the whole story into a single 512-dim vector, which is why long-range entity tracking (like remembering Zavri or the missing key) is much weaker than in attention-based Transformers like SmolLM2-360M.',
@@ -149,7 +149,7 @@ const GA_TOPICS = [
     toyExample: 'An encoder outputs mean μ = 0.5 and std σ = 0.2. Instead of passing μ directly, we sample ε ~ N(0, 1) (say ε = 1.0) and compute z = μ + σ·ε = 0.5 + 0.2(1.0) = 0.7. This "reparameterization trick" lets gradients flow back through μ and σ during backprop!',
     formula: '\\mathcal{L}_{\\text{ELBO}}(\\theta, \\phi; x) = \\mathbb{E}_{q_\\phi(z|x)}[\\log p_\\theta(x|z)] - D_{\\text{KL}}\\big(q_\\phi(z|x) \\,\\|\\, \\mathcal{N}(0, I)\\big)',
     variables: [
-      ['q_\\phi(z|x)', 'Encoder network predicting latent mean \\mu and variance \\sigma^2'],
+      ['q_\\phi(z|x)', 'Encoder network predicting latent mean $\\mu$ and variance $\\sigma^2$'],
       ['p_\\theta(x|z)', 'Decoder network reconstructing x from latent sample z'],
       ['D_{\\text{KL}}', 'KL-divergence penalty keeping the latent space smooth and sampleable']
     ],
@@ -166,7 +166,7 @@ const GA_TOPICS = [
     toyExample: 'Imagine G is a counterfeiter and D is a detective. Early on, D spots fakes easily (D(G(z)) ≈ 0). G uses D\'s gradient signal to improve until D can do no better than a 50/50 coin flip (D*(x) = 0.5 everywhere).',
     formula: '\\min_G \\max_D V(D, G) = \\mathbb{E}_{x \\sim p_{\\text{data}}}[\\log D(x)] + \\mathbb{E}_{z \\sim p_z}[\\log(1 - D(G(z)))]',
     variables: [
-      ['G(z)', 'Generator mapping latent noise z \\sim p_z to synthetic data'],
+      ['G(z)', 'Generator mapping latent noise $z \\sim p_z$ to synthetic data'],
       ['D(x) \\in (0,1)', 'Discriminator probability that x came from real data'],
       ['p_{\\text{data}}', 'True underlying data distribution']
     ],
@@ -183,9 +183,9 @@ const GA_TOPICS = [
     toyExample: 'If ᾱ_t = 0.64 at step t, then √ᾱ_t = 0.8 and √(1 - ᾱ_t) = 0.6. The noisy image is simply x_t = 0.8·x_0 + 0.6·ε. The U-Net takes (x_t, t) and predicts ε̂, trained with simple MSE loss ||ε - ε̂||².',
     formula: 'x_t = \\sqrt{\\bar{\\alpha}_t}\\, x_0 + \\sqrt{1 - \\bar{\\alpha}_t}\\, \\epsilon, \\quad \\mathcal{L}_{\\text{simple}} = \\mathbb{E}_{t, x_0, \\epsilon}\\big[\\|\\epsilon - \\epsilon_\\theta(x_t, t)\\|^2\\big]',
     variables: [
-      ['\\bar{\\alpha}_t', 'Cumulative signal retention \\prod_{s=1}^t (1 - \\beta_s) at step t'],
+      ['\\bar{\\alpha}_t', 'Cumulative signal retention $\\prod_{s=1}^t (1 - \\beta_s)$ at step $t$'],
       ['\\epsilon \\sim \\mathcal{N}(0, I)', 'True Gaussian noise added to clean sample x_0'],
-      ['\\epsilon_\\theta(x_t, t)', 'Denoising network trained to predict the noise \\epsilon']
+      ['\\epsilon_\\theta(x_t, t)', 'Denoising network trained to predict the noise $\\epsilon$']
     ],
     trap: 'Common Trap: Because x_t can be computed in closed form for any t in one shot, training is super fast and stable — but sampling at inference time requires running T sequential denoising steps (though DDIM/Flow Matching speed this up).',
     checkQ: 'Why do we not need to run t sequential steps during DDPM training?',
@@ -244,10 +244,13 @@ function renderMathIn(el) {
         { left: '$$', right: '$$', display: true },
         { left: '$', right: '$', display: false }
       ],
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option'],
       throwOnError: false
     });
   }
 }
+
+window.addEventListener('load', () => renderMathIn(document.getElementById('study-reader-content')));
 
 function updateProgress() {
   const pct = Math.round((completedIds.size / GA_TOPICS.length) * 100);
