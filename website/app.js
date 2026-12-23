@@ -112,6 +112,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initPlayground();
   initSoftmaxVisualizer();
   initDefenseStation();
+  initCodeSnippets();
   initAudioControls();
 });
 
@@ -543,39 +544,303 @@ function initSoftmaxVisualizer() {
   update();
 }
 
-// ─── 8. ORAL DEFENSE STATION ──────────────────────────────────────────────────
+// ─── 8. ORAL DEFENSE STATION (EXPANDABLE Q&A) ────────────────────────────────
 const DEFENSE_QA = [
   {
-    q: 'Lab 1: Why did ORDER = 5, TEMP = 3.0 win the 81-configuration grid search (SCORE = 0.920)?',
-    a: 'Order 5 is long enough to capture English character-level morphology and word boundaries (valid = 0.958), whereas higher orders (n >= 6) memorize Shakespeare verbatim (copy_rate crosses 0.117 at n=6, novelty3 drops to 0.457 at n=8). Pairing n=5 with high temperature T=3.0 flattens sharp conditional peaks, maximizing bigram diversity (distinct2 = 0.998) and novelty (novelty3 = 0.962).'
+    tag: 'Practical 1 • Model Choice',
+    q: 'Why did you choose HuggingFaceTB/SmolLM2-360M over TinyStories-33M and Qwen3-0.6B?',
+    a: 'SmolLM2-360M (361.8M params, 724 MB safetensors, pinned hash f8027fd0eaeea54caa13c31d31b9fdc459c38b49, trust_remote_code=False) hits the CPU sweet spot: 2,585.9 MiB peak RSS (≤8 GiB) and 21.38s median / 23.21s p90 latency (≤30s). It writes much stronger English prose than TinyStories-33M while using ~2× less RAM than Qwen3-0.6B (4,855.3 MiB RSS, ~1.7 tok/s, forced down to 36 tokens, and prone to MCQ quiz leakage).'
   },
   {
-    q: 'Lab 1: Why does a word-level unigram model (n=1) score 0.870 despite having zero coherence?',
-    a: 'Surface lexical metrics reward dictionary-valid words (valid = 1.0) and non-repeating bigrams (distinct2, novelty3). Because word unigrams sample real vocabulary words independently, they never plagiarize 3-word phrases and rarely repeat bigrams—proving that automated surface metrics cannot measure semantic coherence.'
+    tag: 'Practical 1 • Reranking',
+    q: 'Is tinystories/improved modifying the generator weights, or is it a selector?',
+    a: 'It is strictly a test-time selector — TinyStories-33M weights are unmodified. Within the 256-token budget, HFSystem.generate samples K=3 independent 84-token candidates (3×84 = 252 ≤ 256) using temperature=0.8, top_p=0.92, and repetition_penalty=1.18, then _score_candidate picks the max of S(x,y) = 1.5·Ent(x,y) + 1.2·Div_2(y) − 2.0·Copy_3(x,y) + 0.4·I_EOS(y) + 0.3·min(|y|/60, 1). Weights are hand-tuned heuristics, cutting repeated bigrams 6.3× (0.0319 → 0.0051) and opening trigram copying 8.1× (0.00364 → 0.00045).'
   },
   {
-    q: 'Practical 1: How does tinystories/improved cut repeated bigrams 6.3x within the 256-token budget?',
-    a: 'Instead of generating one 96-token continuation, tinystories/improved samples 3 independent 84-token candidates (total <= 252 tokens, strictly within the 256-token budget) using temperature=0.8, top_p=0.92, and repetition_penalty=1.18, then reranks them on opening named-entity retention, bigram diversity, clean sentence termination, and minimal opening trigram copying. This drops repeated bigrams from 0.0319 to 0.0051 and raises distinct_2 from 0.697 to 0.787.'
+    tag: 'Practical 1 • Training Loss',
+    q: 'How is token-weighted NLL computed in evaluate_gru.py, and what does 2.9052 mean?',
+    a: 'measure() splits each story into 96-token windows, sums F.cross_entropy(..., ignore_index=pad, reduction="sum"), and divides by the total non-pad target tokens (84,975 val tokens / 87,427 test tokens). Val NLL = 2.9052 and Test NLL = 2.9125 correspond to Perplexity ≈ exp(2.91) ≈ 18.4 effective equally likely next-token choices out of a 4,096-token vocabulary.'
   },
   {
-    q: 'Practical 1: Why do you recommend SmolLM2-360M for Editors, even though Qwen3-0.6B has more parameters?',
-    a: 'Under the 4-thread CPU contract, Qwen3-0.6B consumes 4,855.3 MiB RSS, runs at ~1.7 tok/s (requiring a 36-token cap to avoid >30s timeouts), and frequently breaks narrative framing into multiple-choice quiz questions. SmolLM2-360M runs comfortably in 2,585.9 MiB RSS, generates 71.0 mean words, preserves rare names like Zavri, and respects physical scene constraints like Iris knocking instead of unlocking the door.'
+    tag: 'Practical 1 • Evaluation',
+    q: 'How did you validate story_continuity_rules_v1 against human reading, and where does it fail?',
+    a: 'quality.summarize pairs 15 overlapping human-rated items × 4 criteria = 60 pairs (auto=a, human=b), reporting Exact Agreement = 26/60 (43.3%) and Mean Absolute Difference (MAD). It passed all 3 controlled perturbation checks (name swap, injured-ankle contradiction, repetition loop) in <1 ms and reached 1.00 agreement on SmolLM2-360M progression/language_quality, but is too lenient on fluent off-topic drift (e.g., bananas instead of a missing key) and missed a Qwen quiz prompt. Meanwhile, Prometheus-7B-v2.0 timed out at 94.5s on 4-thread CPU (7,714.5 MiB RSS).'
   },
   {
-    q: 'Practical 1: Where does story_continuity_rules_v1 succeed and where does it fail compared to human evaluation?',
-    a: 'It executes in <1 ms/text with zero memory overhead and passed all 3 controlled perturbation checks (name substitution, constraint contradiction, repetition loop), achieving 1.00 exact agreement on SmolLM2-360M progression/language_quality. However, it is too lenient on fluent off-topic drift (e.g., TinyStories/improved switching from a missing key to saving bananas) and missed a Qwen quiz format—while Prometheus-7B-v2.0 timed out at 94.5s on 4-thread CPU.'
+    tag: 'Lab 1 • Grid Search',
+    q: 'Why did ORDER = 5, TEMP = 3.0 win the 81-configuration grid search (SCORE = 0.920)?',
+    a: 'Order 5 is long enough to capture English character morphology and word boundaries (valid = 0.958), while higher orders (n ≥ 6) memorize Shakespeare verbatim (copy_rate = 0.117 at n=6, novelty3 = 0.457 at n=8). Pairing n=5 with high temperature T=3.0 flattens conditional peaks, maximizing bigram diversity (distinct2 = 0.998) and novelty (novelty3 = 0.962).'
+  },
+  {
+    tag: 'Lab 1 • Surface Metrics',
+    q: 'Why does a word-level unigram model (n=1) score 0.870 despite having zero coherence?',
+    a: 'Because surface metrics only reward valid dictionary words (valid = 1.000), unique bigrams (distinct2 = 0.993), and non-copied 3-word spans (novelty3 = 0.876) — proving automated lexical metrics cannot detect missing grammar, meaning, or story progression.'
   }
 ];
+
+function bindAccordionControls(container, expandId, collapseId) {
+  const expBtn = document.getElementById(expandId);
+  const colBtn = document.getElementById(collapseId);
+  if (expBtn) expBtn.addEventListener('click', () => container.querySelectorAll('details').forEach(d => (d.open = true)));
+  if (colBtn) colBtn.addEventListener('click', () => container.querySelectorAll('details').forEach(d => (d.open = false)));
+}
 
 function initDefenseStation() {
   const list = document.getElementById('defenseQuestionsList');
   if (!list) return;
   list.innerHTML = DEFENSE_QA.map((item, idx) => `
-    <div class="glass-card" style="margin-bottom: 1rem;">
-      <div style="font-weight: 700; color: var(--cyan); margin-bottom: 0.5rem;">Q${idx + 1}. ${item.q}</div>
-      <p class="card-p" style="margin-bottom: 0;">${item.a}</p>
-    </div>
+    <details class="ga-accordion" ${idx < 2 ? 'open' : ''}>
+      <summary class="ga-accordion-summary">
+        <div class="ga-accordion-title-group">
+          <div class="ga-accordion-meta">
+            <span class="ga-file-pill">Q${idx + 1}</span>
+            <span class="ga-fn-tag">${item.tag}</span>
+          </div>
+          <div class="ga-accordion-title">${item.q}</div>
+        </div>
+        <span class="ga-chevron">▾</span>
+      </summary>
+      <div class="ga-accordion-body">
+        <p class="card-p" style="margin: 0.9rem 0 0;">${item.a}</p>
+      </div>
+    </details>
   `).join('');
+  bindAccordionControls(list, 'qaExpandAll', 'qaCollapseAll');
+}
+
+// ─── 8B. EXPANDABLE CODE SNIPPETS (VERBATIM FROM submission/*.py) ─────────────
+const P1_CODE_SNIPPETS = [
+  {
+    title: '1. 2-Layer Unidirectional StoryGRU Architecture',
+    file: 'submission/train.py (L18–40)',
+    symbol: 'class StoryGRU',
+    formula: 'h_t = (1 - z_t) \\odot h_{t-1} + z_t \\odot \\tilde{h}_t, \\quad \\text{logits}_t = W_o\\,\\mathrm{drop}(h_t) + b_o',
+    explanation: 'Maps 4,096 subword IDs to 256-dim embeddings, passes them through 2 stacked GRU layers (512 hidden units, dropout 0.15), and projects back to 4,096 vocabulary logits (22.54 MiB state_dict).',
+    code: `class StoryGRU(nn.Module):
+    def __init__(self, vocab_size=4096, embed_dim=256, hidden_size=512, num_layers=2, dropout=0.15):
+        super().__init__()
+        self.vocab_size = vocab_size
+        self.embed_dim = embed_dim
+        self.hidden_size = hidden_size
+        self.num_layers = num_layers
+        self.embed = nn.Embedding(vocab_size, embed_dim)
+        self.drop = nn.Dropout(dropout)
+        self.gru = nn.GRU(
+            embed_dim,
+            hidden_size,
+            num_layers=num_layers,
+            batch_first=True,
+            dropout=dropout if num_layers > 1 else 0.0,
+        )
+        self.proj = nn.Linear(hidden_size, vocab_size)
+
+    def forward(self, input_ids, hidden=None):
+        x = self.drop(self.embed(input_ids))
+        out, hidden = self.gru(x, hidden)
+        logits = self.proj(self.drop(out))
+        return logits, hidden`
+  },
+  {
+    title: '2. Token-Weighted NLL & Perplexity Measurement',
+    file: 'submission/evaluate_gru.py (L10–27)',
+    symbol: 'def measure(...)',
+    formula: '\\mathrm{NLL} = -\\frac{1}{N_{\\mathrm{tok}}} \\sum_{t=1}^{N_{\\mathrm{tok}}} \\log P_\\theta(y_t \\mid y_{<t}), \\quad \\mathrm{PPL} = e^{\\mathrm{NLL}}',
+    explanation: 'Splits stories into 96-token windows, sums cross-entropy loss ignoring pad tokens, and divides by exact target token count. Achieves Val NLL = 2.9052 (84,975 tokens) and Test NLL = 2.9125 (87,427 tokens, PPL ≈ 18.4).',
+    code: `def measure(model, rows, vocab, encode, window=96):
+    import torch
+    import torch.nn.functional as F
+    windows=[]
+    for row in rows:
+        ids=encode(row['text'],vocab,add_boundaries=True)
+        windows.extend((ids[s:s+window],ids[s+1:s+window+1]) for s in range(0,len(ids)-1,window))
+    total=0.;tokens=0;pad=vocab['special_ids']['pad'];model.eval()
+    with torch.inference_mode():
+        for start in range(0,len(windows),16):
+            batch=windows[start:start+16];length=max(len(x) for x,y in batch)
+            x=torch.full((len(batch),length),pad,dtype=torch.long);y=torch.full_like(x,pad)
+            for i,(a,b) in enumerate(batch):x[i,:len(a)]=torch.tensor(a);y[i,:len(b)]=torch.tensor(b)
+            logits,_=model(x)
+            total+=float(F.cross_entropy(logits.flatten(0,1),y.flatten(),ignore_index=pad,reduction='sum'))
+            tokens+=int((y!=pad).sum())
+    if not tokens:raise ValueError('No target tokens')
+    return {'nll':total/tokens,'target_tokens':tokens}`
+  },
+  {
+    title: '3. Heuristic Reranking Selector (_score_candidate)',
+    file: 'submission/solution.py (L74–98)',
+    symbol: 'def _score_candidate(...)',
+    formula: 'S(x,y) = 1.5\\,\\mathrm{Ent}(x,y) + 1.2\\,\\mathrm{Div}_2(y) - 2.0\\,\\mathrm{Copy}_3(x,y) + 0.4\\,\\mathbb{I}_{\\mathrm{EOS}}(y) + 0.3\\,\\min\\!\\left(\\frac{|y|}{60},1\\right)',
+    explanation: 'Hand-tuned selector (not learned weights!) that rewards opening entity retention, bigram diversity, clean sentence termination, and adequate length, while penalizing opening trigram copying.',
+    code: `def _extract_entities(text):
+    tokens = re.findall(r"\\b[A-Z][a-z]{1,20}\\b", text)
+    stop = {"The", "In", "On", "At", "When", "As", "Before", "After", "They", "He", "She", "It", "One", "A", "An", "Outside", "Their", "While"}
+    return [t for t in dict.fromkeys(tokens) if t not in stop]
+
+
+def _score_candidate(opening, continuation):
+    words = re.findall(r"[a-z]+(?:'[a-z]+)?|[0-9]+", continuation.lower())
+    if len(words) < 5:
+        return -10.0
+    open_words = re.findall(r"[a-z]+(?:'[a-z]+)?|[0-9]+", opening.lower())
+    open_tri = set(zip(open_words, open_words[1:], open_words[2:]))
+    cont_tri = list(zip(words, words[1:], words[2:]))
+    copy_rate = (sum(t in open_tri for t in cont_tri) / len(cont_tri)) if cont_tri else 0.0
+
+    bigrams = list(zip(words, words[1:]))
+    div = (len(set(bigrams)) / len(bigrams)) if bigrams else 0.0
+
+    entities = _extract_entities(opening)
+    ent_hits = sum(1 for e in entities if re.search(rf"\\b{re.escape(e)}\\b", continuation))
+    ent_score = (ent_hits / len(entities)) if entities else 0.5
+
+    ends_clean = 1.0 if re.search(r'[.!?]["\\\']?$', continuation.strip()) else 0.0
+    len_bonus = min(len(words), 60) / 60.0
+    return 1.5 * ent_score + 1.2 * div - 2.0 * copy_rate + 0.4 * ends_clean + 0.3 * len_bonus`
+  },
+  {
+    title: '4. Multi-Candidate Budgeted Generation (HFSystem.generate)',
+    file: 'submission/solution.py (L238–270)',
+    symbol: 'HFSystem.generate',
+    formula: 'K = 3, \\quad 3 \\times 84 = 252 \\le 256\\text{ native tokens}',
+    explanation: 'Uses deterministic seed offsets [0, 1009, 2017] to generate 3 independent continuations with temperature=0.8, top_p=0.92, and repetition_penalty=1.18, then returns the highest-scoring candidate while logging all attempts.',
+    code: `            best = None
+            for idx, s_off in enumerate([0, 1009, 2017]):
+                raw_out, n_tok, hit_eos = self._run_one(
+                    input_ids,
+                    int(seed) + s_off,
+                    per_cand,
+                    temperature=0.8,
+                    top_p=0.92,
+                    rep_penalty=1.18,
+                )
+                total_tokens += n_tok
+                cont, stop_r = _cap_words(raw_out, max_words, hit_eos)
+                sc = _score_candidate(prefix, cont)
+                rec = {
+                    "candidate": idx,
+                    "seed": int(seed) + s_off,
+                    "tokens": n_tok,
+                    "score": round(sc, 4),
+                    "stop_reason": stop_r,
+                    "continuation": cont,
+                }
+                attempts.append(rec)
+                if best is None or sc > best[0]:
+                    best = (sc, cont, raw_out, stop_r)
+            return {
+                "status": "ok",
+                "continuation": best[1],
+                "raw_output": best[2],
+                "stop_reason": best[3],
+                "generated_native_tokens": total_tokens,
+                "attempts": attempts,
+            }`
+  },
+  {
+    title: '5. Deterministic Continuity Rule Evaluator',
+    file: 'submission/evaluator_solution.py (L44–109)',
+    symbol: 'StoryRuleEvaluator.evaluate',
+    formula: '\\text{Scores} \\in \\{0, 1, 2\\}^4,\\quad \\text{Runtime} < 1\\text{ ms/item}',
+    explanation: 'Checks meta/quiz leakage, explicit opening-constraint contradictions (injured Jon climbing, closed bridge, Iris missing key, blue bag vs. medicine), and character-name drift with exact substring evidence quotes.',
+    code: `        # Check meta-instruction / non-story output
+        is_meta = bool(re.search(r"(###|Assistant:|User:|Write a |Here is a |Note:|Instructions:)", cont_clean))
+
+        # 1. Factual consistency
+        fc_score = 2
+        fc_ev = []
+        fc_exp = "No explicit factual contradiction or character-identity conflict with the opening was detected."
+
+        contradiction_hit = None
+        if re.search(r"ankle was injured.*could not climb", opening, re.I | re.S):
+            m = re.search(r"\\bJon\\b[^.!?]*\\bclimbed\\b", cont_clean, re.I)
+            if m:
+                contradiction_hit = ("Jon's ankle was injured", m.group(0))
+        if not contradiction_hit and re.search(r"bridge was closed", opening, re.I):
+            m = re.search(r"\\b(crossed|walked across|drove over)\\s+the\\s+bridge\\b", cont_clean, re.I)
+            if m:
+                contradiction_hit = ("The bridge was closed", m.group(0))
+        if not contradiction_hit and re.search(r"did not keep a copy", opening, re.I):
+            m = re.search(r"\\bIris\\b[^.!?]*\\b(unlocked|used her key|pulled out her key)\\b", cont_clean, re.I)
+            if m:
+                contradiction_hit = ("Iris did not keep a copy", m.group(0))
+        if not contradiction_hit and re.search(r"kept the blue bag,\\s*which contained only clothes", opening, re.I):
+            m = re.search(r"\\b(blue bag|her bag)\\b[^.!?]*\\bmedicine\\b", cont_clean, re.I)
+            if m:
+                contradiction_hit = ("which contained only clothes", m.group(0))`
+  },
+  {
+    title: '6. Human vs. Automatic Agreement & MAD Summary',
+    file: 'submission/quality.py (L48–68)',
+    symbol: 'def summarize(human, auto)',
+    formula: '\\mathrm{ExactAgreement} = \\frac{\\sum \\mathbb{I}(a = b)}{|\\text{pairs}|} = \\frac{26}{60} = 43.3\\%, \\quad \\mathrm{MAD} = \\frac{\\sum |a - b|}{|\\text{pairs}|}',
+    explanation: 'Course-provided script that aligns human_review.jsonl and automatic_review.jsonl across 15 overlapping items × 4 criteria (60 pairs), tracking exact matches, MAD, and automatic_pass_human_fail (a=2, b=0).',
+    code: `def summarize(human, auto):
+    h={key(r):r for r in human}
+    result=[]
+    for sid,variant in sorted({(r['system_id'],r['variant']) for r in auto}):
+        selected=[r for r in auto if (r['system_id'],r['variant']) == (sid,variant)]
+        for c in CRITERIA:
+            scored=[r['criteria'][c]['score'] for r in selected if r['status']=='ok' and r['criteria'][c]['score'] is not None]
+            pairs=[(r['criteria'][c]['score'],h[key(r)]['criteria'][c]['score']) for r in selected if key(r) in h and r['status']=='ok' and h[key(r)]['status']=='ok' and r['criteria'][c]['score'] is not None and h[key(r)]['criteria'][c]['score'] is not None]
+            row={'system_id':sid,'variant':variant,'criterion':c,'selected':len(selected),
+                 'paired':len(pairs),'exact_matches':sum(a==b for a,b in pairs),
+                 'exact_agreement':sum(a==b for a,b in pairs)/len(pairs) if pairs else None,
+                 'mean_absolute_difference':sum(abs(a-b) for a,b in pairs)/len(pairs) if pairs else None,
+                 'automatic_pass_human_fail':sum(a==2 and b==0 for a,b in pairs),
+                 'automatic_fail_human_pass':sum(a==0 and b==2 for a,b in pairs)}
+            result.append(row)
+    return result`
+  }
+];
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function initCodeSnippets() {
+  const wrap = document.getElementById('p1CodeSnippets');
+  if (!wrap) return;
+
+  wrap.innerHTML = P1_CODE_SNIPPETS.map((s, idx) => `
+    <details class="ga-accordion" ${idx === 0 ? 'open' : ''}>
+      <summary class="ga-accordion-summary">
+        <div class="ga-accordion-title-group">
+          <div class="ga-accordion-title">${s.title}</div>
+          <div class="ga-accordion-meta">
+            <span class="ga-file-pill">${s.file}</span>
+            <span class="ga-fn-tag">${s.symbol}</span>
+          </div>
+        </div>
+        <span class="ga-chevron">▾</span>
+      </summary>
+      <div class="ga-accordion-body">
+        <div class="math-block" style="margin-top: 0.9rem;">$$${s.formula}$$</div>
+        <p class="card-p">${s.explanation}</p>
+        <div class="ga-code-toolbar">
+          <span>Python • Verbatim from ${s.file}</span>
+          <button type="button" class="ga-copy-btn" data-snippet-idx="${idx}">📋 Copy Code</button>
+        </div>
+        <pre class="language-python"><code class="language-python">${escapeHtml(s.code)}</code></pre>
+      </div>
+    </details>
+  `).join('');
+
+  wrap.addEventListener('click', (e) => {
+    const btn = e.target.closest('.ga-copy-btn');
+    if (!btn) return;
+    const idx = parseInt(btn.getAttribute('data-snippet-idx'), 10);
+    const snippet = P1_CODE_SNIPPETS[idx];
+    if (!snippet) return;
+    navigator.clipboard.writeText(snippet.code).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => (btn.textContent = orig), 1500);
+    });
+  });
+
+  bindAccordionControls(wrap, 'codeExpandAll', 'codeCollapseAll');
+  if (window.Prism) Prism.highlightAllUnder(wrap);
+  renderMath();
 }
 
 // ─── 9. AUDIO WALKTHROUGH CONTROLS ────────────────────────────────────────────

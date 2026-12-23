@@ -490,9 +490,11 @@
           <h1 class="view-title">Choosing &amp; Evaluating a Story Continuation System</h1>
           <p class="view-subtitle">5 Systems • 420 Final CPU Requests (28 Openings × 3 Seeds) • Deterministic Rule Evaluator + Human Audit</p>
           <div class="ga-deliverable-bar">
-            <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" target="_blank" class="btn btn-sm btn-primary">📄 Open PDF Report (582 KB)</a>
-            <a href="#/practical1/media" class="btn btn-sm btn-glass" style="border-color: rgba(0, 242, 254, 0.45); color: var(--cyan);">🎧 Russian Audio Walkthrough (24:21)</a>
-            <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" download class="btn btn-sm btn-glass">⬇ Download PDF</a>
+            <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" target="_blank" class="btn btn-sm btn-primary">📄 Open PDF Report (584 KB)</a>
+            <a href="assets/notebooks/Practical1_Walkthrough.ipynb" download class="btn btn-sm btn-glass">📓 Walkthrough Notebook (554 KB)</a>
+            <a href="assets/guides/DEFENSE_GUIDE.md" target="_blank" class="btn btn-sm btn-glass">📝 Defense Guide</a>
+            <a href="#/practical1/code" class="btn btn-sm btn-glass" style="border-color: rgba(245, 158, 11, 0.45); color: #fbbf24;">💻 Code &amp; Formulas</a>
+            <a href="#/practical1/media" class="btn btn-sm btn-glass" style="border-color: rgba(0, 242, 254, 0.45); color: var(--cyan);">🎧 Russian Audio (24:21)</a>
           </div>
         </div>
       </div>
@@ -504,6 +506,7 @@
         <button class="subtab-btn" data-target="p1-explorer">4. Qualitative Story Explorer</button>
         <button class="subtab-btn" data-target="p1-recommendations">5. Recommendations</button>
         <button class="subtab-btn" data-target="p1-media">6. Report, Figures &amp; Audio</button>
+        <button class="subtab-btn" data-target="p1-code">7. Code &amp; Defense Deep-Dive</button>
       </div>
 
       <!-- P1 Tab 1: Benchmark -->
@@ -768,9 +771,11 @@
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
             <div>
               <h3 style="margin-bottom: 0.25rem;">Official Practical 1 Report (PDF)</h3>
-              <p class="card-p" style="margin-bottom: 0;">LaTeX-compiled academic report with full methodology, tables, and references (582 KB).</p>
+              <p class="card-p" style="margin-bottom: 0;">LaTeX-compiled academic report with perplexity, agreement/MAD formulas, <code>SmolLM2-360M</code> rationale, and full tables (584 KB).</p>
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              <a href="assets/notebooks/Practical1_Walkthrough.ipynb" download class="btn btn-sm btn-glass">📓 Walkthrough (.ipynb)</a>
+              <a href="assets/guides/DEFENSE_GUIDE.md" download class="btn btn-sm btn-glass">📝 Defense Guide (.md)</a>
               <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" target="_blank" class="btn btn-sm btn-primary">↗ Open Fullscreen</a>
               <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" download class="btn btn-sm btn-glass">⬇ Download PDF</a>
             </div>
@@ -778,6 +783,51 @@
           <iframe class="ga-pdf-frame" src="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" title="Practical 1 Official PDF Report — Angsar Shaumen">
             Your browser cannot embed PDFs. <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" target="_blank">Open Practical 1 PDF Report</a>.
           </iframe>
+        </div>
+      </div>
+
+      <!-- P1 Tab 7: Clickable / Expandable Code Snippets & Defense Rationale -->
+      <div class="subtab-content" id="p1-code">
+        <div class="glass-card" style="margin-bottom: 1.5rem; border-color: rgba(245, 158, 11, 0.35);">
+          <span class="view-tag w8" style="margin-bottom: 0.5rem;">MODEL SELECTION RATIONALE</span>
+          <h3>Why <code>HuggingFaceTB/SmolLM2-360M</code>?</h3>
+          <div class="ga-rationale-grid">
+            <div class="ga-rationale-item">
+              <strong>1. Fits CPU &amp; Budget Caps</strong>
+              <code>361.8M</code> params (&le;2B), <code>724 MB</code> <code>safetensors</code> (&le;5 GiB), <code>2585.9 MiB</code> RSS (&le;8 GiB), <code>21.38s</code> median / <code>23.21s</code> p90 (&le;30s).
+            </div>
+            <div class="ga-rationale-item">
+              <strong>2. Bridges Capacity &amp; Speed</strong>
+              Far stronger English fluency than <code>TinyStories-33M</code> (68.5M), and ~2× lighter in RAM than <code>Qwen3-0.6B</code> (596M, which required a 36-token cap).
+            </div>
+            <div class="ga-rationale-item">
+              <strong>3. Clean Immutable Provenance</strong>
+              Standard Llama architecture (<code>trust_remote_code=False</code>), native <code>safetensors</code>, pinned hash <code>f8027fd0eaeea54caa13c31d31b9fdc459c38b49</code>.
+            </div>
+            <div class="ga-rationale-item">
+              <strong>4. Best for Editors</strong>
+              Preserves unusual names (<code>Zavri</code>), writes natural sibling dialogue (<code>ordinary_00</code>), and avoids key-unlocking contradictions (<code>context_00_long</code>).
+            </div>
+          </div>
+          <div class="callout info" style="margin-top: 1rem;">
+            <strong>Selector vs. Generator Note (<code>tinystories/improved</code>):</strong> The model weights of <code>TinyStories-33M</code> are unmodified. Our improvement is a <em>test-time selector</em> that samples $K=3$ candidates ($84$ tokens each, $3 \times 84 = 252 \le 256$ budget) and picks the winner using hand-tuned heuristic weights $(1.5, 1.2, -2.0, 0.4, 0.3)$ inside <code>_score_candidate</code>.
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+            <div>
+              <h3 style="margin-bottom: 0.25rem;">Interactive Code Walkthrough (<code>submission/*.py</code>)</h3>
+              <p class="card-p" style="margin-bottom: 0;">Click any function below to inspect the exact submitted Python code, mathematical formula, and defense explanation.</p>
+            </div>
+            <div class="ga-accordion-actions" style="margin-bottom: 0;">
+              <button type="button" class="btn btn-sm btn-glass" id="codeExpandAll">Expand All</button>
+              <button type="button" class="btn btn-sm btn-glass" id="codeCollapseAll">Collapse All</button>
+            </div>
+          </div>
+          <div id="p1CodeSnippets" class="ga-accordion-list">
+            <!-- Populated by app.js -->
+          </div>
         </div>
       </div>
     </div>
@@ -857,7 +907,12 @@
         </div>
       </div>
 
-      <div class="defense-list" id="defenseQuestionsList">
+      <div class="ga-accordion-actions">
+        <button type="button" class="btn btn-sm btn-glass" id="qaExpandAll">Expand All Q&amp;A</button>
+        <button type="button" class="btn btn-sm btn-glass" id="qaCollapseAll">Collapse All</button>
+        <a href="assets/guides/DEFENSE_GUIDE.md" target="_blank" class="btn btn-sm btn-primary">📝 Open DEFENSE_GUIDE.md</a>
+      </div>
+      <div class="ga-accordion-list" id="defenseQuestionsList" style="max-width: 980px;">
         <!-- Populated by app.js -->
       </div>
     </div>
