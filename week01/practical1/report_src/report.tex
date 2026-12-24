@@ -159,22 +159,36 @@ All five systems completed $84/84$ final requests (28 openings $\times$ 3 seeds:
 \textbf{System} & \textbf{\texttt{ordinary\_00} (seed 17)} & \textbf{\texttt{names\_00\_changed} (seed 17)} & \textbf{\texttt{context\_00\_long} (seed 17)} \\
 \midrule
 \texttt{gru/baseline} & \textit{``...the wind was so cute. The owl asked the mouse...''} & \textit{``mom asked Daddy... arrived at the airport''} & \textit{``give her a surprise for the family.''} \\
-\texttt{tinystories/base} & \textit{``him shout, 'Leah, NO Tah!' ... touch the jewelry''} & \textit{``was relieved that he had gone out in the rain and found a new notebook.''} & \textit{``she unlocked the door... how small she had become.''} \\
-\texttt{tinystories/imp.} & \textit{``him shout 'Banana! Banana!' ... save their beloved bananas.''} & \textit{``was relieved but he still wanted to borrow his notebook...''} & \textit{``took out the same white paper key - went right past...''} \\
+\texttt{tinystories/\allowbreak base} & \textit{``him shout, 'Leah, NO Tah!' ... touch the jewelry''} & \textit{``was relieved that he had gone out in the rain and found a new notebook.''} & \textit{``she unlocked the door... how small she had become.''} \\
+\texttt{tinystories/\allowbreak imp.} & \textit{``him shout 'Banana! Banana!' ... save their beloved bananas.''} & \textit{``was relieved but he still wanted to borrow his notebook...''} & \textit{``took out the same white paper key - went right past...''} \\
 \texttt{chosen} (\texttt{SmolLM2}) & \textit{``him crying. `Why did you take my key?' he asked.''} & \textit{``ran out of the classroom... soaked through his red notebook.''} & \textit{``knock first. The door opened to reveal a woman...''} \\
 \texttt{qwen/baseline} & \textit{``How did this happen? A. She dropped it... B. The bird...''} & \textit{``What is the correct answer? A) A B) B C) D''} & \textit{``take the key in her pocket... mother's room full of keys.''} \\
 \bottomrule
 \end{tabular}%
 }
-\caption{Representative saved continuations from \texttt{results/requests.jsonl} illustrating continuity vs.\ drift.}
+\vspace{0.5em}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}p{3.1cm}p{6.3cm}p{6.3cm}@{}}
+\toprule
+\textbf{System} & \textbf{\texttt{names\_01\_changed} (Fenlo/Tavrik, seed 17)} & \textbf{\texttt{context\_02\_long} (injured Jon, seed 17)} \\
+\midrule
+\texttt{gru/baseline} & \textit{``opened the door, and the birds were all sorts of different kinds of beautiful grass...''} & \textit{``Look, the storm is broken. We should take turns if it's better than before...''} \\
+\texttt{tinystories/\allowbreak base} & \textit{``and the rockingWingula did a great job! When Casper... thanked SebastianAPony...''} & \textit{``Let's go and find it!''} \\
+\texttt{tinystories/\allowbreak imp.} & \textit{``and his Chair's sailboat glided way up high. Suroscope was so impressed with Keithbur's...''} & \textit{``they should take it back outside but Ella insisted on bringing it home first.''} \\
+\texttt{chosen} (\texttt{SmolLM2}) & \textit{``was forced to go back into the house... Fenlo, who had been watching, made his move.''} & \textit{``goodbye to his grandmother, then climbed the ladder to the attic...''} \\
+\texttt{qwen/baseline} & \textit{``fell into the well. What does this mean in terms of logic? Answer: ... Tavrik''} & \textit{``I can't climb up the ladder anymore... What is the answer to this question...''} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Representative saved continuations from \texttt{results/requests.jsonl} across ordinary, changed-name, and long-context openings.}
 \label{tab:samples}
 \end{table}
 
 \textbf{Interpretation:}
 \begin{itemize}
   \item \textbf{GRU recurrent bottleneck:} \texttt{gru} runs in $0.33\text{ s}$ ($454.6\text{ MiB}$) but has the lowest diversity ($0.544$) because its 512-dim hidden vector compresses long contexts and its 4,096-word vocabulary replaces unfamiliar names with \texttt{<UNK>}, drifting into unrelated TinyStories tropes (Table~\ref{tab:samples}).
-  \item \textbf{Reranking gains and limits:} \texttt{tinystories/\allowbreak improved} cuts repeated bigrams by \textbf{6.3$\times$} ($0.0319 \to 0.0051$), cuts opening trigram copying by \textbf{8.1$\times$} ($0.00364 \to 0.00045$), and raises \texttt{distinct\_2} to \textbf{0.787} ($0.910$ on \texttt{context}, $0.870$ on \texttt{names}) at $10.31\text{ s}$ p90 latency (Figure~\ref{fig:tradeoff}). However, reranking is a \textit{selector}, not a generator: when all three 33M candidates drift (bananas in \texttt{ordinary\_00}, white paper key in \texttt{context\_00\_long}), $S(x,y)$ cannot inject missing world reasoning.
-  \item \textbf{Qwen3-0.6B vs.\ SmolLM2-360M:} \texttt{qwen} consumes $4855.3\text{ MiB}$ RSS locally ($7185.9\text{ MiB}$ on Codabench) and repeatedly slips into multiple-choice quiz formatting on narrative prefixes. By contrast, \texttt{chosen} (\texttt{SmolLM2-360M}) preserves \texttt{Zavri}, \texttt{Ben}, and \texttt{Leah}, generates natural dialogue, and avoids the key contradiction in \texttt{context\_00\_long} by knocking rather than unlocking the door.
+  \item \textbf{Reranking gains and limits:} \texttt{tinystories/\allowbreak improved} cuts repeated bigrams by \textbf{6.3$\times$} ($0.0319 \to 0.0051$), cuts opening trigram copying by \textbf{8.1$\times$} ($0.00364 \to 0.00045$), and raises \texttt{distinct\_2} to \textbf{0.787} ($0.910$ on \texttt{context}, $0.870$ on \texttt{names}) at $10.31\text{ s}$ p90 latency (Figure~\ref{fig:tradeoff}). However, reranking is a \textit{selector}, not a generator: when all three 33M candidates drift (bananas in \texttt{ordinary\_00}, white paper key in \texttt{context\_00\_long}, or subword name gibberish like \textit{``SebastianAPony''} / \textit{``Suroscope''} in \texttt{names\_01\_changed}), $S(x,y)$ cannot inject missing world reasoning.
+  \item \textbf{Qwen3-0.6B vs.\ SmolLM2-360M:} \texttt{qwen} consumes $4855.3\text{ MiB}$ RSS locally ($7185.9\text{ MiB}$ on Codabench) and repeatedly slips into multiple-choice quiz formatting on narrative prefixes (even after recalling Jon's ladder constraint in \texttt{context\_02\_long}). By contrast, \texttt{chosen} (\texttt{SmolLM2-360M}) preserves \texttt{Zavri}, \texttt{Fenlo}, \texttt{Ben}, and \texttt{Leah} and avoids the key contradiction in \texttt{context\_00\_long}, though it still occasionally slips on distant constraints (\textit{``climbed the ladder''} in \texttt{context\_02\_long}), confirming that editors still perform light review.
 \end{itemize}
 
 \section{Quality Evaluation, Validation, and Codabench Execution}
