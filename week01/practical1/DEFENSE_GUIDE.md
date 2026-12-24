@@ -11,7 +11,7 @@ Codabench's evaluation runner requires the starter scripts and student entrypoin
 
 ### Top-Level Files (What You Open for Defense)
 - `Practical1_Walkthrough.ipynb`: Single-notebook summary of formulas, saved metrics, real outputs, and plots.
-- `report.pdf`: Compiled 4-page LMS report (source in `report_src/report.tex` and `report_src/figures/`).
+- `report.pdf`: Compiled 6-page LMS report (source in `report_src/report.tex` and `report_src/figures/`).
 - `media/Как_запустить_генератор_историй_на_процессоре.m4a`: 24m 20s Russian audio walkthrough.
 
 ### Inside `submission/` — Files YOU Implemented / Edited
