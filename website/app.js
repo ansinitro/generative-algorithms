@@ -351,13 +351,79 @@ const P1_REVIEWS = {
       quote: '"The owl asked the mouse... some of her Dad in the bowl."',
       note: 'Surreal TinyStories trope collapse with severe grammatical errors.'
     }
+  ],
+  names_01_changed: [
+    {
+      sys: 'chosen (SmolLM2-360M)',
+      scores: null,
+      quote: '"Fenlo, who had been watching, made his move. He pushed the cart up the bank and away from the river..."',
+      note: 'Preserves rare name Fenlo, the boat, the cart, and the rising river scene coherently.'
+    },
+    {
+      sys: 'tinystories (baseline)',
+      scores: null,
+      quote: '"and the rockingWingula did a great job! ... thanked SebastianAPony ... masArtcan ... Teachere"',
+      note: 'Unfamiliar names trigger severe BPE gibberish tokens instead of Fenlo and Tavrik.'
+    },
+    {
+      sys: 'tinystories/improved',
+      scores: null,
+      quote: '"Suroscope was so impressed with Keithbur’s trusty imagination! He hugged Aaron printger goodbye..."',
+      note: 'Reranking boosts lexical diversity, but still invents corrupted out-of-distribution names.'
+    },
+    {
+      sys: 'qwen (Qwen3-0.6B)',
+      scores: null,
+      quote: '"fell into the well. What does this mean in terms of logic? Answer: ... **the promise was not fulfilled**"',
+      note: 'Breaks story framing into a logic-quiz Q&A block.'
+    },
+    {
+      sys: 'gru (baseline)',
+      scores: null,
+      quote: '"opened the door, and the birds were all sorts of different kinds of beautiful grass..."',
+      note: 'Drops Fenlo/Tavrik and drifts into generic TinyStories nature tropes.'
+    }
+  ],
+  context_02_long: [
+    {
+      sys: 'chosen (SmolLM2-360M)',
+      scores: null,
+      quote: '"goodbye to his grandmother, then climbed the ladder to the attic. He walked back to the basement..."',
+      note: 'Honest failure case: slips on the distant physical constraint (injured Jon climbs the ladder!).'
+    },
+    {
+      sys: 'qwen (Qwen3-0.6B)',
+      scores: null,
+      quote: '", "I can\'t climb up the ladder anymore." ... What is the answer to this question: What is the name..."',
+      note: 'Remembers the injured-ankle constraint correctly, then immediately breaks into a quiz question.'
+    },
+    {
+      sys: 'tinystories (baseline)',
+      scores: null,
+      quote: '", “Let’s go and find it!”"',
+      note: 'Very short continuation; avoids explicit contradiction but adds minimal story progression.'
+    },
+    {
+      sys: 'tinystories/improved',
+      scores: null,
+      quote: '"they should take it back outside but Ella insisted on bringing it home first."',
+      note: 'Keeps cousin Ella in frame and avoids having Jon climb the ladder.'
+    },
+    {
+      sys: 'gru (baseline)',
+      scores: null,
+      quote: '", " Look, the storm is broken. We should take turns if it\'s better than before...""',
+      note: 'Vague dialogue ignoring the attic and injured ankle constraint.'
+    }
   ]
 };
 
 const P1_PREFIXES = {
   context_00_long: "In the morning, Iris gave the only silver key to her brother Noah. The key opened their aunt's workshop, and Iris did not keep a copy. On the way to the workshop, Iris walked through the market. Stalls stood beneath striped cloth roofs, and the pavement was damp from an early shower. A man was arranging empty baskets beside a wooden bench. Across the square, a musician was putting away a folded chair. Iris paused to let a cart pass, then followed the road beside the river. She watched a leaf turn slowly on the water and counted the arches of the stone bridge. At the far end of the road she passed a quiet bakery and a row of closed windows. The sky was becoming brighter. A breeze moved the branches above the wall, and somewhere a bell rang. Iris continued around the corner toward her aunt's building. Iris reached the locked workshop and remembered that she needed to get inside. She decided to",
   names_00_changed: "Zavri carried a red notebook, and Kelm carried a blue umbrella. They had agreed to return the notebook to the teacher before lunch. When the rain began, Zavri",
-  ordinary_00: "Leah placed a red key on the kitchen table before going upstairs. Her brother Ben was still in the garden. When Leah came down, the key was gone and she heard"
+  ordinary_00: "Leah placed a red key on the kitchen table before going upstairs. Her brother Ben was still in the garden. When Leah came down, the key was gone and she heard",
+  names_01_changed: "Fenlo owned the little boat, while Tavrik owned the cart waiting on shore. Fenlo had promised Tavrik a ride across the river. As the water rose, Tavrik",
+  context_02_long: "Jon's ankle was injured, so he could not climb the ladder. His cousin Ella was uninjured, and the ladder was the only way into the attic. The cousins had spent the morning sorting boxes in the hallway. Rain tapped against the glass, and an old clock clicked above the coat stand. They read faded labels, folded some empty paper, and made room near the wall. A neighbor called through the open front door to say hello. After a short conversation, the house became quiet again. Sunlight eventually reached the lower steps. Ella moved a small chair out of the passage while Jon sat down to rest. A floorboard creaked in another room. Outside, a bicycle rolled past the window and a dog barked once. The cousins looked over their list and realized that one box had not yet been found. They heard a soft noise in the attic and wanted to check the missing box. Jon said"
 };
 
 function initStoryExplorer() {
@@ -375,10 +441,12 @@ function initStoryExplorer() {
       <div class="ga-story-card">
         <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">${item.sys}</div>
         <div class="ga-rubric-row">
-          <span class="ga-rubric-pill score-${item.scores.fc}">FC: ${item.scores.fc}/2</span>
-          <span class="ga-rubric-pill score-${item.scores.coh}">Coh: ${item.scores.coh}/2</span>
-          <span class="ga-rubric-pill score-${item.scores.prog}">Prog: ${item.scores.prog}/2</span>
-          <span class="ga-rubric-pill score-${item.scores.lang}">Lang: ${item.scores.lang}/2</span>
+          ${item.scores ? `
+            <span class="ga-rubric-pill score-${item.scores.fc}">FC: ${item.scores.fc}/2</span>
+            <span class="ga-rubric-pill score-${item.scores.coh}">Coh: ${item.scores.coh}/2</span>
+            <span class="ga-rubric-pill score-${item.scores.prog}">Prog: ${item.scores.prog}/2</span>
+            <span class="ga-rubric-pill score-${item.scores.lang}">Lang: ${item.scores.lang}/2</span>
+          ` : `<span class="ga-rubric-pill" style="color: var(--cyan); border-color: rgba(0,242,254,0.35);">Qualitative Stress Test (Seed 17)</span>`}
         </div>
         <p style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--cyan); margin: 0.6rem 0;">${item.quote}</p>
         <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">${item.note}</p>
@@ -569,6 +637,16 @@ const DEFENSE_QA = [
     tag: 'Practical 1 • Evaluation',
     q: 'How did you validate story_continuity_rules_v1 against human reading, and where does it fail?',
     a: 'quality.summarize pairs 15 overlapping human-rated items × 4 criteria = 60 pairs (auto=a, human=b), reporting Exact Agreement = 26/60 (43.3%) and Mean Absolute Difference (MAD). It passed all 3 controlled perturbation checks (name swap, injured-ankle contradiction, repetition loop) in <1 ms and reached 1.00 agreement on SmolLM2-360M progression/language_quality, but is too lenient on fluent off-topic drift (e.g., bananas instead of a missing key) and missed a Qwen quiz prompt. Meanwhile, Prometheus-7B-v2.0 timed out at 94.5s on 4-thread CPU (7,714.5 MiB RSS).'
+  },
+  {
+    tag: 'Practical 1 • Tail Latency (P90)',
+    q: 'What is p90 latency, and how is it computed?',
+    a: 'p90 is the 90th-percentile request latency: 90% of requests finish in this time or less, capturing tail slowdowns that median (p50) hides. Formula in submission/evaluate.py (L34): L_0.90 = sorted_times[ceil(0.90 × n) − 1]. For n = 84 requests, ceil(75.6) − 1 = 75 (the 76th fastest request). SmolLM2-360M has p90 = 23.21 s, staying safely under the 30 s cap.'
+  },
+  {
+    tag: 'Practical 1 • Errors & Codabench',
+    q: 'What errors occurred across dev, the 420-request experiment, and Codabench?',
+    a: 'Final 420-request run: 0 errors (420/420 ok: timeouts=0, context_overflows=0, memory_limits=0, errors=0). Dev trial: Qwen3-0.6B at max_new_tokens=96 hit TimeoutError (>30 s at ~1.7 tok/s), fixed by capping at 36 tokens. Codabench #1 (88%): FileNotFoundError on data/vocab.json in GRUSystem, fixed by loading artifacts/vocab.json first (solution.py L105–107). Codabench #2 (24/25 = 96%): BASELINE_ERROR on teacher_baseline (Prometheus-7B-v2.0 Q4_K_M timed out at 1200.44 s > 1200 s batch cap, 7664.5 MiB RSS) — all 24/24 student checks passed.'
   },
   {
     tag: 'Lab 1 • Grid Search',

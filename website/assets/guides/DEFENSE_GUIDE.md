@@ -70,3 +70,27 @@ $$S(x, y) = 1.5\,\mathrm{Ent}(x,y) + 1.2\,\mathrm{Div}_2(y) - 2.0\,\mathrm{Copy}
 2. **Bridges Capacity & Speed:** Much stronger general English fluency than `TinyStories-33M` (`68.5M`), while being **~2× lighter in RAM** and faster per token than `Qwen3-0.6B` (`596M`, which needed `max_new_tokens=36` to avoid 30s timeouts and slipped into MCQ quiz format).
 3. **Clean Provenance:** Standard Llama-style architecture (`trust_remote_code=False`), native `safetensors`, pinned immutable 40-char commit hash (`f8027fd0eaeea54caa13c31d31b9fdc459c38b49`).
 4. **Best for Editors:** Preserves unfamiliar names (`Zavri`), writes natural dialogue (`ordinary_00`), and avoids key-unlocking contradictions (`context_00_long`).
+
+---
+
+## 4. Follow-Up Defense Questions (P90, Model Selection, Errors)
+
+### Q: What is `p90` latency?
+- **Meaning:** The **90th-percentile request latency** — 90% of requests finished in this time or less, and only the slowest 10% took longer. It captures tail latency (long prompts / worst-case CPU slowdowns) that median (`p50`) hides, proving whether the system stays safely under the `30 s` timeout even on harder inputs (`SmolLM2-360M` has `p90 = 23.21 s < 30 s`).
+- **Formula & Code (`submission/evaluate.py` L34):** Nearest-rank percentile on sorted request times:
+  $$L_{0.90} = \text{sorted\_times}[\lceil 0.90 \cdot n \rceil - 1]$$
+  For $n = 84$ requests, $\lceil 0.90 \times 84 \rceil - 1 = 76 - 1 = 75$ (the 76th fastest request out of 84).
+
+### Q: How did you choose the models (both `chosen` and final recommendations)?
+1. **Choosing the 4th model (`chosen = HuggingFaceTB/SmolLM2-360M`):** Screened against the CPU deployment constraints (`<= 2B` params, `<= 5 GiB` disk, `<= 8 GiB` RAM, `<= 30 s` request, `safetensors`, `trust_remote_code=False`). Larger `0.6B–1.5B` `float32` models approach or exceed the 30 s CPU cap (`Qwen3-0.6B` timed out at 96 tokens), while `TinyStories-33M` lacks general English breadth. `SmolLM2-360M` (`361.8M` params, `724 MB`, `2.53 GiB` RAM, `23.21 s` p90) hits the exact sweet spot.
+2. **Choosing final audience recommendations (evidence-driven):**
+   - **Editors** need factual consistency and minimal rewriting $\to$ **`SmolLM2-360M`** (best entity/constraint retention on `names_00_changed` and `context_00_long`, `71.0` words, `0` failures).
+   - **Writers** need diverse alternative ideas quickly $\to$ **`tinystories/improved`** (highest `Distinct-2 = 0.787`, **6.3× lower** bigram repetition `0.0051`, **8.1× lower** prompt copying `0.00045`, `7.19 s` median latency).
+
+### Q: What errors occurred, and what do they mean?
+- **In our final 420-request experiment (`results/metrics.csv`):** **`0` errors** (`420/420 ok`: `timeouts=0`, `context_overflows=0`, `memory_limits=0`, `errors=0`).
+- **During development (`qwen/baseline` at `max_new_tokens=96`):** Hit `TimeoutError: Request exceeded its time budget` (>30 s) because `Qwen3-0.6B` runs at `~1.7 tok/s` in `float32` on 4-thread CPU. Resolved by capping `max_new_tokens=36`.
+- **In Codabench submission #1 (88%):** `FileNotFoundError: '/app/ingested_program/data/vocab.json'` in `GRUSystem` because Codabench does not mount `data/` in the submission root. Resolved by loading `artifacts/vocab.json` first (`submission/solution.py` L105-107).
+- **In Codabench submission #2 (24/25 = 96%):** `BASELINE_ERROR` on `teacher_baseline` (`Prometheus-7B-v2.0` Q4_K_M timed out at `1200.44 s > 1200 s` batch limit with `7664.5 MiB` RSS, `19/26` scored). This is an organizer/course-baseline CPU timeout, not a student error (`24/24` student checks passed).
+- **General schema meanings (`evaluate.py` / `specification.md`):** `timeout` = exceeded 30 s; `context_overflow` = prompt $\ge$ model `max_position_embeddings`; `memory_limit` = process-tree RSS $> 8192\text{ MiB}$; `error` = runtime exception; `evaluator_error` = evaluator crashed/returned invalid JSON.
+

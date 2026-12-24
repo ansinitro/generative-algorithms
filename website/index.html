@@ -490,7 +490,7 @@
           <h1 class="view-title">Choosing &amp; Evaluating a Story Continuation System</h1>
           <p class="view-subtitle">5 Systems • 420 Final CPU Requests (28 Openings × 3 Seeds) • Deterministic Rule Evaluator + Human Audit</p>
           <div class="ga-deliverable-bar">
-            <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" target="_blank" class="btn btn-sm btn-primary">📄 Open PDF Report (622 KB, 5 pp.)</a>
+            <a href="assets/reports/Practical1_Report_Angsar_Shaumen.pdf" target="_blank" class="btn btn-sm btn-primary">📄 Open PDF Report (627 KB, 6 pp.)</a>
             <a href="assets/notebooks/Practical1_Walkthrough.ipynb" download class="btn btn-sm btn-glass">📓 Walkthrough Notebook (554 KB)</a>
             <a href="assets/guides/DEFENSE_GUIDE.md" target="_blank" class="btn btn-sm btn-glass">📝 Defense Guide</a>
             <a href="#/practical1/code" class="btn btn-sm btn-glass" style="border-color: rgba(245, 158, 11, 0.45); color: #fbbf24;">💻 Code &amp; Formulas</a>
@@ -667,9 +667,11 @@
               <p class="card-p" style="margin-bottom: 0;">Inspect actual human-reviewed outputs (Seed 17) across all 5 systems.</p>
             </div>
             <select id="p1PromptSelect" class="form-select" style="padding: 0.5rem 1rem; border-radius: 8px; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-light);">
-              <option value="context_00_long">context_00_long (Iris &amp; Locked Workshop)</option>
-              <option value="names_00_changed">names_00_changed (Zavri &amp; Red Notebook)</option>
-              <option value="ordinary_00">ordinary_00 (Leah, Ben &amp; Missing Red Key)</option>
+              <option value="context_00_long">context_00_long (Iris &amp; Locked Workshop — Human Rated)</option>
+              <option value="names_00_changed">names_00_changed (Zavri &amp; Red Notebook — Human Rated)</option>
+              <option value="ordinary_00">ordinary_00 (Leah, Ben &amp; Missing Red Key — Human Rated)</option>
+              <option value="names_01_changed">names_01_changed (Fenlo &amp; Tavrik — BPE Name Stress Test)</option>
+              <option value="context_02_long">context_02_long (Injured Jon — Long-Range Constraint Test)</option>
             </select>
           </div>
           <div id="p1PrefixBox" class="callout info" style="margin-top: 1rem; font-size: 0.88rem; line-height: 1.6;"></div>
@@ -771,7 +773,7 @@
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
             <div>
               <h3 style="margin-bottom: 0.25rem;">Official Practical 1 Report (PDF)</h3>
-              <p class="card-p" style="margin-bottom: 0;">LaTeX-compiled 5-page self-contained academic report with module map, <code>StoryGRU</code> &amp; <code>_score_candidate</code> listings, verbatim sample continuations, per-system agreement table, and Codabench execution table (622 KB).</p>
+              <p class="card-p" style="margin-bottom: 0;">LaTeX-compiled 6-page self-contained academic report with module map, code listings, all 5 verbatim sample openings (incl. <code>names_01_changed</code> &amp; <code>context_02_long</code>), agreement table, and Codabench log (627 KB).</p>
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
               <a href="assets/notebooks/Practical1_Walkthrough.ipynb" download class="btn btn-sm btn-glass">📓 Walkthrough (.ipynb)</a>
@@ -962,6 +964,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=2.2.0"></script>
+  <script src="app.js?v=2.3.0"></script>
 </body>
 </html>
